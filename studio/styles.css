@@ -270,6 +270,15 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 [data-qr-palette="yellow"] { --swatch: #fad84a; }
 .text-link { justify-self: center; color: var(--ink); font: 700 .7rem var(--display); }
 
+.unbox-confirm-card { display: grid; gap: 10px; margin-top: 6px; padding: 16px 14px; border: 2px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 4px 5px 0 #25D366; text-align: left; }
+.unbox-confirm-head { display: flex; align-items: center; gap: 8px; }
+.unbox-confirm-head strong { font: 700 .74rem var(--display); color: var(--ink); letter-spacing: .02em; }
+.unbox-badge { font-size: 1.1rem; line-height: 1; }
+.unbox-confirm-card p { margin: 0; color: var(--muted); font: 600 .92rem/1.35 var(--hand); }
+.comic-button--whatsapp { width: 100%; min-height: 46px; color: #fff; background: #25D366; text-decoration: none; gap: 8px; box-shadow: 3px 4px 0 var(--ink); transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.comic-button--whatsapp:hover { background: #1ebf59; transform: translate(1px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.comic-button--whatsapp .wa-icon { flex-shrink: 0; }
+
 .theme-picker { min-width: 0; margin: 0 0 28px; padding: 0; border: 0; }
 .theme-picker legend { margin-bottom: 12px; font: 700 .78rem var(--display); }
 .theme-picker > p { margin: 10px 2px 0; color: var(--muted); font: 600 1rem var(--hand); }

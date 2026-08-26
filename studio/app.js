@@ -1434,6 +1434,20 @@
     $("#download-qr").disabled = pending;
     $("#open-public-gift").classList.toggle("is-disabled", pending);
     $("#open-public-gift").setAttribute("aria-disabled", String(pending));
+
+    const unboxWaBtn = $("#btn-unbox-whatsapp");
+    if (unboxWaBtn) {
+      const waMsg = encodeURIComponent(
+        `Halo admin For You, Always! ✨\n\n` +
+        `Saya sudah selesai mengedit kado Birthday Scrapbook saya (ID: ${projectId}).\n` +
+        `Link Kado: ${url}\n\n` +
+        `Mohon kado fisik / hampers Gift Box saya segera dirakit dan dikirimkan yaa. Terima kasih! 🙏`
+      );
+      unboxWaBtn.href = `https://wa.me/6281936109076?text=${waMsg}`;
+      unboxWaBtn.classList.toggle("is-disabled", pending);
+      unboxWaBtn.setAttribute("aria-disabled", String(pending));
+    }
+
     if (!pending) renderQr(url);
   }
 
