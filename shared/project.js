@@ -81,6 +81,41 @@
         letter: "Dubu dan Dudu menemani akhir surat",
         finale: "Dubu dan Dudu merayakan ulang tahun"
       })
+    }),
+    nailong: Object.freeze({
+      id: "nailong",
+      label: "Nailong",
+      description: "Dragon riang yang playful dan cerah.",
+      thumbnail: "/assets/themes/nailong/nailong.gif",
+      palette: Object.freeze({
+        red: "#f5a623", redDark: "#d4831a", yellow: "#fad84a", blue: "#7dd6c8", blueDark: "#3da898",
+        cream: "#fffde8", paper: "#fffff5", ink: "#1a1a0a", muted: "#6b6840", navy: "#1a1a0a", navyLight: "#333314",
+        cardWarm: "#fef4a0", cardCool: "#c8f2eb", cardPrimary: "#fde6a0"
+      }),
+      gifs: Object.freeze({
+        welcome:      "/assets/themes/nailong/nailong.gif",
+        wishWriting:  "/assets/themes/nailong/nailong6.gif",
+        wish:         "/assets/themes/nailong/nailong.gif",
+        hug:          "/assets/themes/nailong/nailong.gif",
+        dance:        "/assets/themes/nailong/nailong2.gif",
+        cozy:         "/assets/themes/nailong/nailong6.gif",
+        memoriesLogo: "/assets/themes/nailong/nailong7.gif",
+        letterLogo:   "/assets/themes/nailong/nailong4.gif",
+        letter:       "/assets/themes/nailong/nailong.gif",
+        finale:       "/assets/themes/nailong/nailong3.gif"
+      }),
+      alt: Object.freeze({
+        welcome:      "Nailong memegang hati cinta menyambut dengan hangat",
+        wishWriting:  "Nailong tersenyum manis menemani menulis harapan",
+        wish:         "Nailong memegang hati cinta merayakan harapan",
+        hug:          "Nailong membawa hati pink dengan penuh cinta",
+        dance:        "Nailong menari asyik mengikuti musik",
+        cozy:         "Nailong tersenyum hangat dan menggemaskan",
+        memoriesLogo: "Nailong di galeri kenangan foto",
+        letterLogo:   "Nailong tersenyum manis untuk pesan surat",
+        letter:       "Nailong memberikan cinta di akhir surat",
+        finale:       "Nailong bergoyang gembira merayakan ulang tahun"
+      })
     })
   });
 

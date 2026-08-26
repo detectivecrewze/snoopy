@@ -57,9 +57,10 @@ test("Studio and shared renderer expose the Snoopy and Dubu & Dudu theme system"
   const studioApp = read("studio/app.js");
   const giftApp = read("app.js");
   const project = read("shared/project.js");
-  assert.equal((studio.match(/name="themeId"/g) || []).length, 2);
+  assert.equal((studio.match(/name="themeId"/g) || []).length, 3);
   assert.match(studio, /value="snoopy"/);
   assert.match(studio, /value="dubu-duu"/);
+  assert.match(studio, /value="nailong"/);
   assert.match(studioApp, /themeId:/);
   assert.match(studioApp, /hasUnpublishedChanges/);
   assert.match(studioApp, /workerSupportsThemes/);
@@ -74,7 +75,9 @@ test("Studio and shared renderer expose the Snoopy and Dubu & Dudu theme system"
   assert.match(project, /"dubu-duu"/);
   assert.match(read("studio/styles.css"), /#publish-button\.is-live:disabled/);
   assert.match(read("styles.css"), /body\[data-theme="dubu-duu"\] \.gif-slot--home-sticker/);
+  assert.match(read("styles.css"), /body\[data-theme="nailong"\] \.gif-slot--home-sticker/);
   assert.equal((read("styles.css").match(/body\[data-theme="snoopy"\] \.gift-card \[data-gif=/g) || []).length >= 8, true);
+  assert.equal((read("styles.css").match(/body\[data-theme="nailong"\] \.gift-card \[data-gif=/g) || []).length >= 8, true);
 });
 
 test("music catalog supports covers, selection, and audio preview", () => {
@@ -90,9 +93,10 @@ test("music catalog supports covers, selection, and audio preview", () => {
   assert.match(studio, /id="studio-seek"/);
   assert.match(studio, /id="studio-playlist"/);
   assert.equal((studio.match(/data-warm-preset=/g) || []).length, 3);
-  assert.equal((studio.match(/data-letter-preset=/g) || []).length, 3);
-  assert.equal((studio.match(/data-qr-palette=/g) || []).length, 4);
-  assert.match(studio, /video\/mp4/);
+  assert.equal((studio.match(/data-qr-preset=/g) || []).length, 0);
+  assert.equal((studio.match(/data-qr-palette=/g) || []).length, 5);
+  assert.match(studio, /data-qr-palette="yellow"/);
+  assert.match(studioApp, /yellow: \{ ink: "#b46d00"/);
   assert.match(studio, /muted autoplay loop playsinline/);
   assert.match(studioApp, /track\.audioUrl \|\| track\.url/);
   assert.match(studioApp, /previewCatalogTrack/);
@@ -109,6 +113,10 @@ test("music catalog supports covers, selection, and audio preview", () => {
   assert.match(studioApp, /dubu-1\.jpg/);
   assert.match(studioApp, /dubu-2\.png/);
   assert.match(studioApp, /dubu-3\.png/);
+  assert.match(studioApp, /nailong\.jpg/);
+  assert.match(studioApp, /nailong-qr\.jpg/);
+  assert.match(studioApp, /nailong-sticker-1\.png/);
+  assert.match(studioApp, /nailong-sticker-2\.png/);
   assert.doesNotMatch(studioApp, /assets\/themes\/dubu-duu\/welcome\.webp/);
   assert.match(studioApp, /addPngDpiMetadata\(sourceBlob, 300\)/);
   assert.match(studio, /\/assets\/vendor\/qrcodejs\/qrcode\.min\.js/);

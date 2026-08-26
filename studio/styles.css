@@ -259,7 +259,7 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 #qr-code .qr-render-message { max-width: 20rem; margin: 0; padding: 1rem; color: var(--muted); text-align: center; font: 600 1rem/1.35 var(--hand); }
 .qr-palette-picker { display: grid; gap: 8px; }
 .qr-palette-picker > b { font: 700 .62rem var(--display); }
-.qr-palette-picker > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.qr-palette-picker > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 7px; }
 .qr-palette-picker button { display: grid; min-width: 0; gap: 4px; place-items: center; padding: 7px 3px; border: 2px solid transparent; border-radius: 9px; background: #fff; cursor: pointer; font: 700 .5rem var(--display); }
 .qr-palette-picker button.is-active { border-color: var(--ink); box-shadow: 2px 3px 0 var(--ink); }
 .qr-palette-picker i { width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; background: var(--swatch); }
@@ -267,6 +267,7 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 [data-qr-palette="comic"] { --swatch: #e94238; }
 [data-qr-palette="midnight"] { --swatch: #173560; }
 [data-qr-palette="lavender"] { --swatch: #7251a3; }
+[data-qr-palette="yellow"] { --swatch: #fad84a; }
 .text-link { justify-self: center; color: var(--ink); font: 700 .7rem var(--display); }
 
 .theme-picker { min-width: 0; margin: 0 0 28px; padding: 0; border: 0; }
@@ -282,6 +283,8 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 .theme-card__preview img { width: 82%; height: 82%; object-fit: contain; }
 .theme-card__preview--dubu { color: #4b3832; background: linear-gradient(145deg, #fff4e7, #f7d8d2); }
 .theme-card__preview--dubu img { width: 88%; height: 88%; object-fit: contain; }
+.theme-card__preview--nailong { color: #1a1a0a; background: linear-gradient(145deg, #fffde8, #fad84a); }
+.theme-card__preview--nailong img { width: 88%; height: 88%; object-fit: contain; }
 .theme-card__copy { display: grid; min-width: 0; gap: 5px; }
 .theme-card__copy b { font: 700 1rem var(--display); }
 .theme-card__copy small { color: var(--muted); font: 600 1rem/1.15 var(--hand); }

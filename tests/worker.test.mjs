@@ -247,6 +247,13 @@ test("worker normalizes legacy and unsupported theme IDs", async () => {
     body: { project: { ...studio.payload.project, themeId: "unknown-theme" }, status: "draft" }
   });
   assert.equal(saved.payload.project.themeId, "snoopy");
+
+  const savedNailong = await call(env, `/api/studio/${projectId}`, {
+    method: "PUT",
+    token,
+    body: { project: { ...studio.payload.project, themeId: "nailong" }, status: "draft" }
+  });
+  assert.equal(savedNailong.payload.project.themeId, "nailong");
 });
 
 test("archive, restore, and permanent delete control public access and cleanup", async () => {
@@ -285,7 +292,7 @@ test("admin authentication and CORS reject unauthorized requests", async () => {
   assert.equal(allowed.response.status, 200);
   assert.equal(allowed.response.headers.get("Access-Control-Allow-Origin"), "https://gift.test");
   assert.equal(allowed.payload.schemaVersion, 3);
-  assert.deepEqual(allowed.payload.themeIds, ["snoopy", "dubu-duu"]);
+  assert.deepEqual(allowed.payload.themeIds, ["snoopy", "dubu-duu", "nailong"]);
 });
 
 test("configured preview origins and extension MIME fallbacks are supported", async () => {

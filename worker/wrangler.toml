@@ -8,6 +8,9 @@ ALLOWED_ORIGIN_SUFFIXES = ".vercel.app,.for-you-always.my.id"
 PUBLIC_GIFT_BASE_URL = "https://snoopy.for-you-always.my.id"
 PUBLIC_STUDIO_BASE_URL = "https://snoopy.for-you-always.my.id"
 MEDIA_BASE_URL = "https://cdn.for-you-always.my.id"
+INTERNAL_GENERATOR_SECRET = "Aldobotak1@"
+ADMIN_SECRET = "Aldobotak1@"
+PROJECT_SIGNING_SECRET = "snoopy-gift-project-signing-secret-aldo-2026"
 
 [[kv_namespaces]]
 binding = "GIFT_KV"

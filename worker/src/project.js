@@ -4,7 +4,7 @@ export const MAX_MUSIC_TRACKS = 3;
 export const MAX_WISH_LENGTH = 280;
 export const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{2,63}$/;
 export const DEFAULT_THEME_ID = "snoopy";
-export const SUPPORTED_THEME_IDS = new Set(["snoopy", "dubu-duu"]);
+export const SUPPORTED_THEME_IDS = new Set(["snoopy", "dubu-duu", "nailong"]);
 
 function cleanText(value, fallback = "", maximum = 10000) {
   if (typeof value !== "string") return fallback;

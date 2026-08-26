@@ -44,7 +44,8 @@
     berry: { ink: "#ef7297", accent: "#f5adc1", paper: "#fffaf1" },
     comic: { ink: "#e94238", accent: "#f8d44c", paper: "#fffdf4" },
     midnight: { ink: "#173560", accent: "#7db7df", paper: "#fff8d8" },
-    lavender: { ink: "#7251a3", accent: "#d9b8ee", paper: "#fff9fc" }
+    lavender: { ink: "#7251a3", accent: "#d9b8ee", paper: "#fff9fc" },
+    yellow: { ink: "#b46d00", accent: "#fad84a", paper: "#fffef2" }
   });
   const projectId = Project.projectIdFromPath(location.pathname, location.search);
   const tokenStorageKey = `snoopy-studio:token:${projectId}`;
@@ -1172,26 +1173,37 @@
   }
 
   function loadQrIllustration(themeId) {
-    return loadQrImage(themeId === "dubu-duu"
-      ? "/assets/photos/dubu-1.jpg"
-      : "/assets/photos/snoopy-birthday-qr.jpg");
+    if (themeId === "dubu-duu") return loadQrImage("/assets/photos/dubu-1.jpg");
+    if (themeId === "nailong") {
+      return loadQrImage("/assets/photos/nailong.jpg")
+        .then(img => img || loadQrImage("/assets/photos/nailong-qr.jpg"))
+        .then(img => img || loadQrImage("/assets/themes/nailong/nailong3.gif"));
+    }
+    return loadQrImage("/assets/photos/snoopy-birthday-qr.jpg");
   }
 
   function loadQrDecorations(themeId) {
-    const sources = themeId === "dubu-duu"
-      ? ["/assets/photos/dubu-2.png", "/assets/photos/dubu-3.png"]
-      : ["/assets/photos/snoopy-barcode-1.png", "/assets/photos/snoopy-barcode-2.png"];
-    return Promise.all(sources.map(loadQrImage));
+    if (themeId === "dubu-duu") {
+      return Promise.all(["/assets/photos/dubu-2.png", "/assets/photos/dubu-3.png"].map(loadQrImage));
+    }
+    if (themeId === "nailong") {
+      return Promise.all([
+        loadQrImage("/assets/photos/nailong-sticker-1.png").then(img => img || loadQrImage("/assets/themes/nailong/nailong.gif")),
+        loadQrImage("/assets/photos/nailong-sticker-2.png").then(img => img || loadQrImage("/assets/themes/nailong/nailong2.gif"))
+      ]);
+    }
+    return Promise.all(["/assets/photos/snoopy-barcode-1.png", "/assets/photos/snoopy-barcode-2.png"].map(loadQrImage));
   }
 
   function drawCoverImage(context, image, x, y, width, height) {
     const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
     const drawWidth = image.naturalWidth * scale;
     const drawHeight = image.naturalHeight * scale;
+    const offsetY = image.naturalHeight > image.naturalWidth * 1.5 ? -14 : 0;
     context.save();
     roundedRectPath(context, x, y, width, height, 30);
     context.clip();
-    context.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
+    context.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2 + offsetY, drawWidth, drawHeight);
     context.restore();
   }
 
@@ -1329,6 +1341,9 @@
     } else if (project.themeId === "dubu-duu") {
       drawStickerImage(context, decorations[0], 840, 392, 205, 235, .045, { x: 205, y: 130, width: 290, height: 355 });
       drawStickerImage(context, decorations[1], 10, 920, 220, 145, -.04, { x: 12, y: 270, width: 445, height: 230 });
+    } else if (project.themeId === "nailong") {
+      drawStickerImage(context, decorations[0], 820, 400, 220, 250, .06);
+      drawStickerImage(context, decorations[1], 8, 900, 215, 200, -.05);
     }
 
     context.textAlign = "center";
@@ -1406,6 +1421,7 @@
       : pending ? "Publish perubahan" : published ? "Kado sudah live" : "Publish kado";
     button.disabled = isPublishing || (published && !pending);
     if (!published) return;
+    updateQrPalettePicker();
     const url = explicitUrl || giftUrl();
     $("#gift-url").value = url;
     $("#open-public-gift").href = url;
@@ -1419,6 +1435,20 @@
     $("#open-public-gift").classList.toggle("is-disabled", pending);
     $("#open-public-gift").setAttribute("aria-disabled", String(pending));
     if (!pending) renderQr(url);
+  }
+
+  function updateQrPalettePicker() {
+    const isNailong = draft.themeId === "nailong";
+    const yellowButton = $("#qr-palette-yellow");
+    if (yellowButton) {
+      yellowButton.hidden = !isNailong;
+      if (isNailong && (qrPaletteKey === "berry" || !QR_PALETTES[qrPaletteKey])) {
+        qrPaletteKey = "yellow";
+      } else if (!isNailong && qrPaletteKey === "yellow") {
+        qrPaletteKey = "berry";
+      }
+      $$('[data-qr-palette]').forEach(option => option.classList.toggle("is-active", option.dataset.qrPalette === qrPaletteKey));
+    }
   }
 
   function updateBackendThemeWarning() {
@@ -1536,7 +1566,12 @@
     });
     $("#studio-form").addEventListener("change", event => {
       if (event.target.type !== "file") scheduleSave(true);
-      if (event.target.name === "themeId") updateBackendThemeWarning();
+      if (event.target.name === "themeId") {
+        updateBackendThemeWarning();
+        readForm();
+        updateQrPalettePicker();
+        if (draft.status === "published") renderQr($("#gift-url").value || giftUrl());
+      }
     });
     $("#next-step").addEventListener("click", () => goToStep(currentStep + 1));
     $("#previous-step").addEventListener("click", () => goToStep(currentStep - 1, { skipValidation: true }));
@@ -1677,7 +1712,8 @@
       const [payload, health] = await Promise.all([api.getStudio(), api.getHealth().catch(() => null)]);
       workerSupportsThemes = Number(health?.schemaVersion || 0) >= Project.SCHEMA_VERSION
         && Array.isArray(health?.themeIds)
-        && health.themeIds.includes("dubu-duu");
+        && health.themeIds.includes("dubu-duu")
+        && health.themeIds.includes("nailong");
       draft = Project.normalizeProject(payload.project || payload, projectId);
       fillForm(draft);
       await loadCatalog();

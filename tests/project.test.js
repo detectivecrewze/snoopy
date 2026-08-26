@@ -110,14 +110,17 @@ test("theme manifest has ten isolated asset slots per theme", () => {
   const expectedSlots = ["welcome", "wishWriting", "wish", "hug", "cozy", "memoriesLogo", "dance", "letterLogo", "letter", "finale"].sort();
   assert.deepEqual(Object.keys(Project.THEMES.snoopy.gifs).sort(), expectedSlots);
   assert.deepEqual(Object.keys(Project.THEMES["dubu-duu"].gifs).sort(), expectedSlots);
+  assert.deepEqual(Object.keys(Project.THEMES.nailong.gifs).sort(), expectedSlots);
   assert.ok(Object.values(Project.THEMES.snoopy.gifs).every(source => source.startsWith("/assets/gifs/") || /^https?:\/\//i.test(source)));
   assert.ok(Object.values(Project.THEMES["dubu-duu"].gifs).every(source => source.startsWith("/assets/themes/dubu-duu/")));
+  assert.ok(Object.values(Project.THEMES.nailong.gifs).every(source => source.startsWith("/assets/themes/nailong/")));
   assert.equal(new Set(Object.values(Project.THEMES["dubu-duu"].gifs)).size, 8);
   assert.equal(Project.getTheme("dubu-duu").palette.red, "#e8897d");
+  assert.equal(Project.getTheme("nailong").palette.yellow, "#fad84a");
 });
 
 test("Dubu music and letter-card icons use their dedicated assets", () => {
-  const theme = GiftProject.THEMES["dubu-duu"];
+  const theme = Project.THEMES["dubu-duu"];
   assert.equal(theme.gifs.wish, "/assets/themes/dubu-duu/wish-success.webp");
   assert.equal(theme.gifs.dance, "/assets/themes/dubu-duu/dance.webp");
   assert.equal(theme.gifs.letterLogo, "/assets/themes/dubu-duu/letter-logo.gif");
@@ -131,4 +134,37 @@ test("reads project id from gift and studio deep links", () => {
   assert.equal(Project.projectIdFromPath("/gift/index.html", "?project=GIFT-LOCAL-456"), "gift-local-456");
   assert.equal(Project.projectIdFromPath("/index.html", "?project=GIFT-LOCAL-456"), "gift-local-456");
   assert.equal(Project.projectIdFromPath("/admin"), "");
+});
+
+test("Nailong changes presentation without changing customer content", () => {
+  const input = {
+    projectId: "nailong-demo",
+    themeId: "nailong",
+    identity: { recipient: "Sari", sender: "Budi", birthdayDate: "2030-05-01" },
+    gallery: [{ mediaUrl: "https://media.example/photo.webp", title: "Portrait" }],
+    music: { tracks: [{ audioUrl: "https://media.example/song.mp3", title: "Song" }] },
+    letter: { greeting: "Dear Sari", paragraphs: ["Happy birthday"], signoff: "Budi" }
+  };
+  const project = Project.normalizeProject(input);
+  assert.equal(project.themeId, "nailong");
+  assert.equal(project.identity.recipient, "Sari");
+  assert.equal(project.gallery[0].title, "Portrait");
+  assert.equal(project.music.tracks[0].title, "Song");
+  assert.equal(project.letter.paragraphs[0], "Happy birthday");
+});
+
+test("Nailong theme manifest has correct asset paths and yellow palette", () => {
+  assert.ok(Object.hasOwn(Project.THEMES, "nailong"), "nailong theme must exist in THEMES");
+  const theme = Project.getTheme("nailong");
+  assert.equal(theme.id, "nailong");
+  assert.equal(theme.gifs.welcome, "/assets/themes/nailong/nailong.gif");
+  assert.equal(theme.gifs.dance, "/assets/themes/nailong/nailong2.gif");
+  assert.equal(theme.gifs.hug, "/assets/themes/nailong/nailong.gif");
+  assert.equal(theme.gifs.memoriesLogo, "/assets/themes/nailong/nailong7.gif");
+  assert.equal(theme.gifs.letterLogo, "/assets/themes/nailong/nailong4.gif");
+  assert.equal(theme.gifs.cozy, "/assets/themes/nailong/nailong6.gif");
+  assert.equal(theme.gifs.finale, "/assets/themes/nailong/nailong3.gif");
+  assert.equal(new Set(Object.values(theme.gifs)).size, 6);
+  assert.equal(theme.palette.yellow, "#fad84a");
+  assert.equal(theme.palette.red, "#f5a623");
 });
