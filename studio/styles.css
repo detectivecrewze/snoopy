@@ -245,8 +245,10 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 .comic-button--white:hover { background: #fff8d8; transform: translate(1px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .comic-button.is-disabled { opacity: .45; pointer-events: none; cursor: not-allowed; }
 .publish-card > .comic-button, .published-result > .comic-button { width: 100%; }
-.published-result { display: grid; gap: 13px; margin-top: 22px; padding-top: 20px; border-top: 1px dashed var(--line); }
+.published-result { display: grid; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1px dashed var(--line); }
 .published-result > label { font: 700 .68rem var(--display); }
+.download-status { margin: 2px 0 0; font: 600 .85rem/1.25 var(--hand); color: var(--muted); text-align: center; }
+.download-status:empty { display: none; margin: 0; padding: 0; }
 .publish-sync-note, .backend-theme-warning { margin: 0; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 9px; font: 600 .95rem/1.25 var(--hand); }
 .publish-sync-note { background: #dff2e5; }
 .publish-sync-note[data-state="pending"] { color: #78251f; background: #ffe5df; }
