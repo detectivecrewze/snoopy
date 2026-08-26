@@ -238,10 +238,13 @@ button.is-playing .media-icon::after { content:""; position:absolute; right:2px;
 .publish-status { width: fit-content; margin: 0; padding: .35rem .65rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); font: 700 .62rem var(--display); letter-spacing: .1em; }
 .publish-errors { margin: 16px 0; padding: 12px; border-left: 4px solid var(--red); color: var(--red-dark); background: #ffe5e2; font-size: .72rem; }
 .publish-errors ul { margin: 0; padding-left: 18px; }
-.comic-button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; padding: .8rem 1.2rem; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 5px 0 var(--ink); cursor: pointer; font: 700 .78rem var(--display); }
+.comic-button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; padding: .8rem 1.2rem; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 5px 0 var(--ink); cursor: pointer; font: 700 .78rem var(--display); text-decoration: none; }
 .comic-button--red { color: #fff; background: var(--red); }
 .comic-button--yellow { background: var(--yellow); }
-.publish-card > .comic-button { width: 100%; }
+.comic-button--white { color: var(--ink); background: #fff; }
+.comic-button--white:hover { background: #fff8d8; transform: translate(1px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.comic-button.is-disabled { opacity: .45; pointer-events: none; cursor: not-allowed; }
+.publish-card > .comic-button, .published-result > .comic-button { width: 100%; }
 .published-result { display: grid; gap: 13px; margin-top: 22px; padding-top: 20px; border-top: 1px dashed var(--line); }
 .published-result > label { font: 700 .68rem var(--display); }
 .publish-sync-note, .backend-theme-warning { margin: 0; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 9px; font: 600 .95rem/1.25 var(--hand); }
