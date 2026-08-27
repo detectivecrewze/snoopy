@@ -316,14 +316,14 @@
   const wishInput = $("#wish-input");
   const cakeButton = $("#cake-button");
   wishInput.addEventListener("input", () => {
-    $("#wish-count").textContent = String(wishInput.value.length);
+    $("#wish-count").textContent = String([...wishInput.value].length);
     $("#wish-status").textContent = "";
   });
   cakeButton.addEventListener("click", async () => {
     const wish = wishInput.value.trim();
     const status = $("#wish-status");
     if (wish.length < 3) {
-      status.textContent = "Tulis harapanmu dulu. Beberapa kata jujur saja sudah cukup.";
+      status.textContent = "Tulis setidaknya beberapa karakter agar harapanmu bisa dikirim.";
       wishInput.focus();
       return;
     }

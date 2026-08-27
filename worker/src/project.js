@@ -1,7 +1,9 @@
 export const SCHEMA_VERSION = 3;
 export const MAX_GALLERY_ITEMS = 15;
 export const MAX_MUSIC_TRACKS = 3;
-export const MAX_WISH_LENGTH = 280;
+// Wishes are intentionally spacious so recipients can write a full reflection,
+// while still keeping KV payloads bounded and predictable.
+export const MAX_WISH_LENGTH = 1000;
 export const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{2,63}$/;
 export const DEFAULT_THEME_ID = "snoopy";
 export const SUPPORTED_THEME_IDS = new Set(["snoopy", "dubu-duu", "nailong"]);

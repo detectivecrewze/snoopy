@@ -214,7 +214,7 @@ p { line-height: 1.6; }
 .wish-input-card { width:100%; margin:0; text-align:left; }
 .wish-input-card label { display:block; margin:0 0 .55rem .15rem; color:var(--white); font:600 1rem var(--font-hand); }
 .wish-input-card label span { color:var(--yellow); }
-.wish-input-card textarea { display:block; width:100%; min-height:105px; resize:vertical; padding:.9rem 1rem; border:2px solid var(--ink); border-radius:14px; outline:0; color:var(--ink); background:var(--paper); box-shadow:3px 4px 0 var(--ink); font:600 1.05rem/1.4 var(--font-hand); }
+.wish-input-card textarea { display:block; width:100%; min-height:190px; resize:vertical; padding:1rem 1.1rem; border:2px solid var(--ink); border-radius:14px; outline:0; color:var(--ink); background:var(--paper); box-shadow:3px 4px 0 var(--ink); font:600 1.05rem/1.5 var(--font-hand); }
 .wish-input-card textarea:focus { border-color:var(--yellow); box-shadow:3px 4px 0 var(--yellow),0 0 0 4px rgba(248,212,76,.22); }
 .wish-input-card textarea:disabled { opacity:.65; }
 .wish-input-meta { display:flex; justify-content:flex-end; gap:1rem; margin:.55rem .2rem 0; color:rgba(255,255,255,.68); font-size:.64rem; }
@@ -773,7 +773,7 @@ noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; colo
   .wish-heading h2 { font-size:clamp(2.05rem,10vw,2.8rem); }
   .wish-heading>p:last-child { font-size:.78rem; }
   .wish-composer { padding:.85rem; border-radius:17px; }
-  .wish-input-card textarea { min-height:96px; }
+  .wish-input-card textarea { min-height:155px; }
   .wish-action { gap:.65rem; justify-content:space-between; }
   .gif-slot--writing { width:96px; height:76px; margin-bottom:.55rem; }
   .cake-illustration { width:84px; height:104px; flex-basis:84px; transform:scale(.8); transform-origin:center; }
