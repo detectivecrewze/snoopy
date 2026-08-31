@@ -2,44 +2,18 @@
   "use strict";
 
   const Project = window.GiftProject;
+  const I18n = window.GiftI18n;
+  const t = (key, params) => I18n.t(key, params);
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
   const DEFAULT_MUSIC_COVER = "/assets/gifs/dance.webp";
-  const WARM_PRESETS = Object.freeze({
-    simple: "Selamat ulang tahun! Semoga hari spesialmu dipenuhi kebahagiaan, tawa, dan banyak momen indah yang layak dikenang.",
-    heartfelt: "Di hari spesial ini, semoga kamu selalu dikelilingi orang-orang baik, diberi kesehatan, dan menemukan kebahagiaan dalam setiap langkah yang kamu jalani.",
-    cheerful: "Selamat membuka babak baru! Semoga tahun ini membawa lebih banyak keberanian, kesempatan baik, cerita seru, dan alasan untuk terus tersenyum."
-  });
-  const LETTER_PRESETS = Object.freeze({
-    warm: ({ recipient, sender }) => ({
-      greeting: `Untuk ${recipient || "kamu yang istimewa"},`,
-      paragraphs: [
-        "Selamat ulang tahun. Semoga hari spesial ini menjadi awal dari banyak hal baik yang akan datang dalam hidupmu.",
-        "Aku berharap kamu selalu diberi kesehatan, ketenangan, dan keberanian untuk menjalani setiap langkah. Semoga ada banyak alasan sederhana yang membuatmu tersenyum setiap hari.",
-        "Terima kasih sudah menjadi dirimu sendiri. Tetaplah bertumbuh dengan caramu dan nikmati setiap cerita baru yang menantimu."
-      ],
-      signoff: `Dengan penuh kasih,\n${sender || "Seseorang yang menyayangimu"}`
-    }),
-    prayer: ({ recipient, sender }) => ({
-      greeting: `Untuk ${recipient || "kamu"} di hari spesialmu,`,
-      paragraphs: [
-        "Di hari ulang tahunmu, aku ingin mengirimkan doa-doa baik untuk setiap perjalanan yang akan kamu jalani.",
-        "Semoga langkahmu selalu dipertemukan dengan kesempatan yang baik, orang-orang yang tulus, serta kekuatan untuk melewati hari yang tidak mudah.",
-        "Semoga semua hal yang sedang kamu usahakan menemukan jalannya pada waktu yang tepat. Jangan lupa memberi ruang untuk beristirahat, bersyukur, dan menikmati prosesnya."
-      ],
-      signoff: `Dengan doa terbaik,\n${sender || "Seseorang yang peduli padamu"}`
-    }),
-    cheerful: ({ recipient, sender }) => ({
-      greeting: `Hai ${recipient || "birthday star"},`,
-      paragraphs: [
-        "Selamat ulang tahun. Hari ini adalah waktunya merayakan dirimu dan semua cerita seru yang sudah berhasil kamu lewati.",
-        "Semoga tahun baru dalam hidupmu dipenuhi kejutan menyenangkan, kesempatan baru, tawa yang lebih banyak, dan kenangan yang ingin kamu simpan selamanya.",
-        "Teruslah mencoba hal baru, percaya pada kemampuanmu, dan jangan takut membuat cerita yang benar-benar kamu sukai."
-      ],
-      signoff: `Dengan semangat terbaik,\n${sender || "Seseorang yang mendukungmu"}`
-    })
-  });
+  const WARM_PRESETS = Object.freeze({simple: () => t("preset.warm.simple"), heartfelt: () => t("preset.warm.heartfelt"), cheerful: () => t("preset.warm.cheerful")});
+  const LETTER_PRESETS = Object.freeze(Object.fromEntries(["warm", "prayer", "cheerful"].map(key => [key, ({ recipient, sender }) => {
+    const names = {recipient: recipient || t("fallback.recipient"), sender: sender || t("fallback.sender")};
+    return {greeting: t(`preset.letter.${key}.0`, names), paragraphs: [1,2,3].map(i => t(`preset.letter.${key}.${i}`, names)), signoff: t(`preset.letter.${key}.4`, names)};
+  }])));
+
   const QR_PALETTES = Object.freeze({
     berry: { ink: "#ef7297", accent: "#f5adc1", paper: "#fffaf1" },
     comic: { ink: "#e94238", accent: "#f8d44c", paper: "#fffdf4" },
@@ -82,12 +56,15 @@
   let cropRotation = 0;
   let hasUnpublishedChanges = false;
   let workerSupportsThemes = true;
+  let workerSupportsLanguage = true;
+  let draftRevision = 0;
 
   function showState(title, message, options = {}) {
     $("#studio-state").hidden = false;
     $("#studio-shell").hidden = true;
-    $("#studio-state-title").textContent = title;
-    $("#studio-state-message").textContent = message;
+    $("#studio-state-title").textContent = studioReady ? title : "Studio / Birthday Gift";
+    $("#studio-state-message").textContent = studioReady ? message : options.retry || options.sticker ? "Studio belum dapat dibuka. Periksa magic link atau coba lagi. / Unable to open Studio. Check your magic link or try again." : "Membuka studio / Opening studio...";
+    if (!studioReady) $("#studio-retry").textContent = "Coba lagi / Try again";
     $("#state-sticker").textContent = options.sticker || "STUDIO";
     $("#studio-retry").hidden = !options.retry;
   }
@@ -96,6 +73,7 @@
     $("#studio-state").hidden = true;
     $("#studio-shell").hidden = false;
     studioReady = true;
+    setSaveState("saved", hasUnpublishedChanges ? t("ui.draft.changes.saved.not.live.yet") : draft.status === "published" ? t("ui.gift.published") : t("ui.draft.saved"));
   }
 
   function setSaveState(state, message) {
@@ -116,6 +94,8 @@
   }
 
   function fillForm(project) {
+    I18n.setLanguage(project.settings.language);
+    $("#studio-language").value = project.settings.language;
     const themeInput = $(`input[name="themeId"][value="${project.themeId}"]`) || $('input[name="themeId"][value="snoopy"]');
     if (themeInput) themeInput.checked = true;
     $("#recipient").value = project.identity.recipient;
@@ -170,15 +150,16 @@
         paragraphs: $("#letter-body").value.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean),
         signoff: $("#letter-signoff").value
       },
-      settings: { wishEnabled: $("#wish-enabled").checked }
+      settings: { wishEnabled: $("#wish-enabled").checked, language: $("#studio-language").value }
     }, projectId);
     return draft;
   }
 
   function scheduleSave(immediate = false) {
     if (!studioReady) return;
+    draftRevision += 1;
     if (draft.status === "published") hasUnpublishedChanges = true;
-    setSaveState("saving", "Menyimpan perubahan...");
+    setSaveState("saving", t("ui.saving.changes"));
     window.clearTimeout(saveTimer);
     if (immediate) {
       readForm();
@@ -201,24 +182,36 @@
     window.clearTimeout(saveTimer);
     readForm();
     const intendedThemeId = draft.themeId;
+    const intendedLanguage = draft.settings.language;
+    const revision = draftRevision;
+    const snapshot = JSON.parse(JSON.stringify(draft));
     try {
-      const payload = await api.saveStudio(draft, status);
-      draft = Project.normalizeProject(payload.project || draft, projectId);
-      const themeWasDropped = intendedThemeId !== Project.DEFAULT_THEME_ID && draft.themeId !== intendedThemeId;
+      const payload = await api.saveStudio(snapshot, status);
+      workerSupportsLanguage = payload.project?.settings?.language === intendedLanguage;
+      $("#backend-language-warning").hidden = workerSupportsLanguage;
+      if (!workerSupportsLanguage) throw I18n.failure("language.unsupported");
+      const saved = Project.normalizeProject(payload.project, projectId);
+      if (revision === draftRevision) draft = saved;
+      else {
+        readForm();
+        Object.assign(draft, {status: saved.status, createdAt: saved.createdAt, updatedAt: saved.updatedAt, publishedAt: saved.publishedAt});
+      }
+      const themeWasDropped = intendedThemeId !== Project.DEFAULT_THEME_ID && saved.themeId !== intendedThemeId;
       if (themeWasDropped) {
         workerSupportsThemes = false;
-        draft.themeId = intendedThemeId;
+        if (revision === draftRevision) draft.themeId = intendedThemeId;
         updateBackendThemeWarning();
-        if (status === "published") throw new Error("Tema belum dapat dipublish karena Worker production masih memakai schema lama. Deploy Worker v3 lalu coba lagi.");
+        if (status === "published") throw I18n.failure("ui.this.theme.cannot.be.published.with");
       }
-      if (status === "published") hasUnpublishedChanges = false;
+      if (status === "published") hasUnpublishedChanges = revision !== draftRevision;
+      if (revision !== draftRevision) { updatePublishedResult(payload.giftUrl); return payload; }
       setSaveState("saved", status === "published"
-        ? "Kado sudah dipublikasikan"
-        : draft.status === "published" ? "Draft perubahan tersimpan, belum live" : "Draft tersimpan");
+        ? t("ui.gift.published")
+        : draft.status === "published" ? t("ui.draft.changes.saved.not.live.yet") : t("ui.draft.saved"));
       updatePublishedResult(payload.giftUrl);
       return payload;
     } catch (error) {
-      setSaveState("error", error.message || "Draft belum tersimpan");
+      setSaveState("error", I18n.error(error) || t("ui.draft.not.saved"));
       throw error;
     }
   }
@@ -236,23 +229,23 @@
     readForm();
     const errors = {};
     if (step === 1) {
-      if (draft.identity.recipient.length < 2) errors.recipient = "Nama penerima wajib diisi.";
-      if (draft.identity.sender.length < 2) errors.sender = "Nama pengirim wajib diisi.";
-      if (!draft.identity.birthdayDate) errors.birthdayDate = "Tanggal ulang tahun wajib diisi.";
+      if (draft.identity.recipient.length < 2) errors.recipient = t("ui.please.enter.the.recipient.s.name");
+      if (draft.identity.sender.length < 2) errors.sender = t("ui.please.enter.the.sender.s.name");
+      if (!draft.identity.birthdayDate) errors.birthdayDate = t("ui.please.enter.the.birthday.date");
     }
-    if (step === 2 && draft.warmWish.message.length < 3) errors.warmWish = "Ucapan singkat wajib diisi.";
+    if (step === 2 && draft.warmWish.message.length < 3) errors.warmWish = t("ui.please.write.a.birthday.wish");
     if (step === 3) {
-      if (draft.galleryRoom.title.length < 2) errors.galleryRoomTitle = "Nama gallery room wajib diisi.";
-      if (!draft.gallery.length || !draft.gallery[0].mediaUrl) errors.gallery = "Tambahkan setidaknya satu foto atau video.";
+      if (draft.galleryRoom.title.length < 2) errors.galleryRoomTitle = t("ui.please.name.your.gallery.room");
+      if (!draft.gallery.length || !draft.gallery[0].mediaUrl) errors.gallery = t("ui.please.add.at.least.one.photo");
     }
     if (step === 4) {
-      if (!draft.music.tracks.length) errors.music = "Pilih atau upload setidaknya satu lagu.";
-      if (draft.music.tracks.some(track => !track.audioUrl || !track.title)) errors.musicTitle = "Setiap lagu wajib memiliki file dan judul.";
+      if (!draft.music.tracks.length) errors.music = t("ui.please.choose.or.upload.at.least");
+      if (draft.music.tracks.some(track => !track.audioUrl || !track.title)) errors.musicTitle = t("ui.every.song.needs.an.audio.file");
     }
     if (step === 5) {
-      if (!draft.letter.greeting) errors.greeting = "Greeting surat wajib diisi.";
-      if (!draft.letter.paragraphs.length) errors.letter = "Isi surat wajib diisi.";
-      if (!draft.letter.signoff) errors.signoff = "Signoff wajib diisi.";
+      if (!draft.letter.greeting) errors.greeting = t("ui.please.add.a.letter.greeting");
+      if (!draft.letter.paragraphs.length) errors.letter = t("ui.please.write.your.letter");
+      if (!draft.letter.signoff) errors.signoff = t("ui.please.add.a.signoff");
     }
     return errors;
   }
@@ -272,6 +265,7 @@
     const target = Math.max(1, Math.min(7, nextStep));
     if (target > currentStep && !options.skipValidation && !validateStep(currentStep)) return;
     currentStep = target;
+    $("#language-info").open = false;
     $$(".wizard-step").forEach(step => step.classList.toggle("is-active", Number(step.dataset.step) === currentStep));
     $$("#step-list li").forEach(item => {
       const step = Number(item.dataset.stepTarget);
@@ -280,7 +274,7 @@
     });
     $("#previous-step").hidden = currentStep === 1;
     $("#next-step").hidden = currentStep === 7;
-    $("#mobile-step-label").textContent = `Langkah ${currentStep} dari 7`;
+    I18n.bind($("#mobile-step-label"), () => t("studio.step", {count: currentStep}));
     $("#mobile-progress-bar").style.width = `${(currentStep / 7) * 100}%`;
     $("#add-photo-floating").hidden = currentStep !== 3;
     if (currentStep === 6) loadWishes();
@@ -426,10 +420,10 @@
         media.src = mediaUrl;
         media.hidden = false;
         upload.classList.add("has-image");
-        $(".polaroid-upload label span", node).textContent = "Ganti media";
+        I18n.bind($(".polaroid-upload label span", node), () => t("ui.replace.media"));
         media.addEventListener("error", () => {
           const errorBox = $(".photo-upload-error", node);
-          errorBox.textContent = "Media sudah tersimpan, tetapi belum dapat dibuka dari CDN. Periksa domain R2 atau coba refresh sebentar lagi.";
+          I18n.bind(errorBox, () => t("ui.media.saved.but.unavailable.from.the"));
           errorBox.hidden = false;
         });
         if (item.mediaType === "video") video.play().catch(() => {});
@@ -459,11 +453,11 @@
     $("#add-photo-floating").disabled = galleryFull;
   }
 
-  function galleryUploadError(node, message) {
+  function galleryUploadError(node, messageKey) {
     const errorBox = $(".photo-upload-error", node);
-    errorBox.textContent = `Upload gagal: ${message}`;
+    I18n.bind(errorBox, () => t("studio.uploadError", {message: t(messageKey)}));
     errorBox.hidden = false;
-    setError("gallery", message);
+    setError("gallery", t(messageKey));
   }
 
   function closePhotoCropper() {
@@ -482,8 +476,8 @@
 
   async function openPhotoCropper(file, itemId, node) {
     const CropperConstructor = window.Cropper?.default;
-    if (typeof CropperConstructor !== "function") return galleryUploadError(node, "Editor foto belum termuat. Refresh halaman lalu coba lagi.");
-    if (file.size > 8 * 1024 * 1024) return galleryUploadError(node, "ukuran foto maksimal 8 MB.");
+    if (typeof CropperConstructor !== "function") return galleryUploadError(node, "ui.the.photo.editor.has.not.loaded");
+    if (file.size > 8 * 1024 * 1024) return galleryUploadError(node, "ui.photos.must.be.8.mb.or");
     closePhotoCropper();
     const source = $("#cropper-source");
     const objectUrl = URL.createObjectURL(file);
@@ -496,14 +490,14 @@
       photoCropper = new CropperConstructor(source, { container: $("#cropper-stage") });
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const selection = photoCropper.getCropperSelection();
-      if (!selection) throw new Error("Area crop belum siap.");
+      if (!selection) throw I18n.failure("ui.the.crop.area.is.not.ready");
       selection.aspectRatio = 4 / 3;
       selection.initialAspectRatio = 4 / 3;
       selection.initialCoverage = .82;
       selection.$reset();
       await applyDefaultCropZoom();
     } catch (error) {
-      $("#cropper-error").textContent = error.message || "Foto belum dapat dibuka di editor.";
+      I18n.bind($("#cropper-error"), () => I18n.error(error) || t("ui.the.photo.could.not.be.opened"));
       $("#cropper-error").hidden = false;
     }
   }
@@ -547,11 +541,11 @@
     const confirmButton = $("#confirm-photo-crop");
     const errorBox = $("#cropper-error");
     confirmButton.disabled = true;
-    confirmButton.textContent = "Menyiapkan foto...";
+    I18n.bind(confirmButton, () => t("ui.preparing.photo"));
     errorBox.hidden = true;
     try {
       const selection = photoCropper.getCropperSelection();
-      if (!selection) throw new Error("Area crop belum siap.");
+      if (!selection) throw I18n.failure("ui.the.crop.area.is.not.ready");
       const source = $("#cropper-source");
       const cropperImage = photoCropper.getCropperImage();
       const swapDimensions = Math.abs(cropRotation / 90) % 2 === 1;
@@ -573,17 +567,17 @@
         }
       });
       const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", .86));
-      if (!blob) throw new Error("Hasil crop belum dapat dibuat.");
+      if (!blob) throw I18n.failure("ui.the.cropped.photo.could.not.be");
       const { file, itemId, node } = pendingPhotoCrop;
       const croppedFile = new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "photo"}-cropped.webp`, { type: "image/webp" });
       closePhotoCropper();
       await uploadFinalGalleryMedia(croppedFile, false, itemId, node);
     } catch (error) {
-      errorBox.textContent = error.message || "Foto belum berhasil dipotong.";
+      I18n.bind(errorBox, () => I18n.error(error) || t("ui.the.photo.could.not.be.cropped"));
       errorBox.hidden = false;
     } finally {
       confirmButton.disabled = false;
-      confirmButton.textContent = "Gunakan foto";
+      I18n.bind(confirmButton, () => t("ui.use.photo"));
     }
   }
 
@@ -592,14 +586,14 @@
     const errorBox = $(".photo-upload-error", node);
     if (badge) {
       badge.hidden = false;
-      badge.textContent = "Mengunggah...";
+      I18n.bind(badge, () => t("ui.uploading"));
     }
     if (errorBox) {
       errorBox.hidden = true;
       errorBox.textContent = "";
     }
     setError("gallery", "");
-    setSaveState("saving", "Mengunggah media...");
+    setSaveState("saving", t("ui.uploading.media"));
     try {
       const result = await api.upload(file, isVideo ? "video" : "photo");
       let current = currentGalleryItem(itemId, node);
@@ -612,21 +606,21 @@
           current = draft.gallery[draft.gallery.length - 1];
         }
       }
-      if (!current) throw new Error("Slot media tidak ditemukan. Silakan tambahkan slot foto baru.");
+      if (!current) throw I18n.failure("ui.media.slot.not.found.please.add");
       current.mediaType = isVideo ? "video" : "image";
       current.mediaUrl = result.url;
       current.imageUrl = isVideo ? "" : result.url;
       renderGallery();
       scheduleSave();
     } catch (error) {
-      const message = error.message || "Media belum berhasil diunggah.";
+      const message = I18n.error(error) || t("media.uploadFailed");
       console.error("Gallery media upload failed", { message, status: error.status, response: error.payload });
       if (errorBox) {
-        errorBox.textContent = `Upload gagal: ${message}`;
+        I18n.bind(errorBox, () => t("studio.uploadError", {message: I18n.error(error)}));
         errorBox.hidden = false;
       }
       setError("gallery", message);
-      setSaveState("error", "Media belum terunggah");
+      setSaveState("error", t("ui.media.not.uploaded"));
     } finally {
       if (badge) badge.hidden = true;
     }
@@ -640,8 +634,8 @@
     const fileType = (file.type || "").toLowerCase();
     const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(fileType) || videoExtensions.includes(extension);
     const isImage = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(fileType) || imageExtensions.includes(extension);
-    if (!isVideo && !isImage) return galleryUploadError(node, "gunakan foto JPG, PNG, WEBP atau video MP4, WEBM, MOV.");
-    if (isVideo && file.size > 20 * 1024 * 1024) return galleryUploadError(node, "ukuran video maksimal 20 MB.");
+    if (!isVideo && !isImage) return galleryUploadError(node, "ui.use.jpg.png.webp.photos.or");
+    if (isVideo && file.size > 20 * 1024 * 1024) return galleryUploadError(node, "ui.videos.must.be.20.mb.or");
     if (isImage) return openPhotoCropper(file, itemId, node);
     const expectedVideoType = extension === "webm" ? "video/webm" : extension === "mov" ? "video/quicktime" : "video/mp4";
     const normalizedVideo = file.type === expectedVideoType ? file : new File([file], file.name, { type: expectedVideoType });
@@ -676,7 +670,7 @@
     if (!tracks.length) {
       const empty = document.createElement("p");
       empty.className = "catalog-empty";
-      empty.textContent = needle ? "Lagu yang kamu cari belum ada di katalog." : "Katalog masih kosong. Kamu tetap dapat upload MP3.";
+      I18n.bind(empty, () => needle ? t("ui.no.matching.songs.in.the.catalog") : t("ui.the.catalog.is.empty.you.can"));
       grid.appendChild(empty);
       return;
     }
@@ -703,7 +697,7 @@
       const title = document.createElement("strong");
       title.textContent = track.title;
       const artist = document.createElement("span");
-      artist.textContent = track.artist || "Unknown artist";
+      I18n.bind(artist, () => track.artist || t("common.unknownArtist"));
       copy.append(title, artist);
 
       const actions = document.createElement("div");
@@ -721,7 +715,7 @@
       const select = document.createElement("button");
       select.type = "button";
       select.className = "catalog-select";
-      select.textContent = isSelected ? "Ditambahkan" : "Tambah lagu";
+      I18n.bind(select, () => isSelected ? t("ui.added") : t("ui.add.song"));
       select.disabled = !isSelected && draft.music.tracks.length >= Project.MAX_MUSIC_TRACKS;
       select.addEventListener("click", () => selectCatalogTrack(track));
       actions.append(preview, select);
@@ -733,12 +727,12 @@
   async function loadCatalog() {
     try {
       const response = await fetch("/assets/data/music.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("Katalog belum tersedia.");
+      if (!response.ok) throw I18n.failure("ui.the.catalog.is.unavailable");
       catalogTracks = normalizeCatalog(await response.json());
-      $("#catalog-note").textContent = catalogTracks.length ? `${catalogTracks.length} lagu tersedia di katalog.` : "Katalog masih kosong. Kamu tetap dapat upload MP3.";
+      I18n.bind($("#catalog-note"), () => catalogTracks.length ? t("studio.catalogCount", {count: catalogTracks.length}) : t("ui.the.catalog.is.empty.you.can"));
       renderCatalog();
     } catch (error) {
-      $("#catalog-note").textContent = error.message;
+      I18n.bind($("#catalog-note"), () => I18n.error(error));
       renderCatalog();
     }
   }
@@ -762,7 +756,7 @@
     if (!tracks.length) {
       const empty = document.createElement("p");
       empty.className = "playlist-empty";
-      empty.textContent = "Belum ada lagu. Preview katalog, lalu tambahkan lagu yang paling cocok.";
+      I18n.bind(empty, () => t("ui.no.songs.yet.preview.the.catalog"));
       playlist.appendChild(empty);
       return;
     }
@@ -771,19 +765,19 @@
       card.className = `playlist-track${index === activeMusicIndex ? " is-active" : ""}`;
       const cover = document.createElement("img");
       cover.src = track.coverUrl || DEFAULT_MUSIC_COVER;
-      cover.alt = `Cover ${track.title || `lagu ${index + 1}`}`;
+      cover.alt = `Cover ${track.title || t("music.track", {count: index + 1})}`;
       cover.addEventListener("error", () => { cover.src = DEFAULT_MUSIC_COVER; }, { once: true });
       const copy = document.createElement("div");
       copy.className = "playlist-track-copy";
       const title = document.createElement("strong");
-      title.textContent = track.title || `Lagu ${index + 1}`;
+      I18n.bind(title, () => track.title || t("music.track", {count: index + 1}));
       const artist = document.createElement("span");
-      artist.textContent = track.artist || "Artis belum diisi";
+      I18n.bind(artist, () => track.artist || t("ui.artist.not.specified"));
       copy.append(title, artist);
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "playlist-remove";
-      remove.textContent = "Hapus dari playlist";
+      I18n.bind(remove, () => t("ui.remove.from.playlist"));
       remove.addEventListener("click", event => {
         event.stopPropagation();
         const nextTracks = tracks.filter((_, trackIndex) => trackIndex !== index);
@@ -824,10 +818,10 @@
 
   function setPlaybackButton(button, playing, showLabel = false) {
     button.classList.toggle("is-playing", playing);
-    button.setAttribute("aria-label", playing ? "Jeda preview lagu" : "Putar preview lagu");
+    button.setAttribute("aria-label", playing ? t("ui.pause.song.preview") : t("ui.play.song.preview"));
     if (showLabel) {
       const label = $(".media-control-label", button);
-      if (label) label.textContent = playing ? "Pause" : "Preview";
+      if (label) I18n.bind(label, () => playing ? t("common.pause") : t("common.preview"));
     }
   }
 
@@ -840,8 +834,8 @@
       audio.load();
     }
     if (!audioUrl) audio.removeAttribute("src");
-    $("#studio-track-title").textContent = track.title || "Belum ada lagu";
-    $("#studio-track-artist").textContent = track.artist || "Pilih lagu untuk mendengarkan preview";
+    I18n.bind($("#studio-track-title"), () => track.title || t("ui.no.song.yet"));
+    I18n.bind($("#studio-track-artist"), () => track.artist || t("ui.choose.a.song.to.preview"));
     const cover = $("#studio-track-cover");
     const placeholder = $("#studio-cover-placeholder");
     cover.onerror = () => {
@@ -879,8 +873,8 @@
       await audio.play();
       setError("music", "");
     } catch (error) {
-      setError("music", "Preview belum dapat diputar. Periksa akses file audio dari CDN.");
-      console.error("Music preview failed", { trackId: track.id, message: error.message });
+      setError("music", t("ui.preview.could.not.play.check.access"));
+      console.error("Music preview failed", { trackId: track.id, message: I18n.error(error) });
     }
   }
 
@@ -902,7 +896,7 @@
       return;
     }
     if (draft.music.tracks.length >= Project.MAX_MUSIC_TRACKS) {
-      setError("music", "Playlist sudah penuh. Hapus satu lagu sebelum menambahkan lagu lain.");
+      setError("music", t("ui.the.playlist.is.full.remove.a"));
       return;
     }
     const nextTrack = {
@@ -929,11 +923,11 @@
 
   async function uploadMusic(file) {
     if (!file) return;
-    if (draft.music.tracks.length >= Project.MAX_MUSIC_TRACKS) return setError("music", "Playlist maksimal berisi tiga lagu.");
-    if (file.type !== "audio/mpeg" && !file.name.toLowerCase().endsWith(".mp3")) return setError("music", "Gunakan file MP3.");
-    if (file.size > 25 * 1024 * 1024) return setError("music", "Ukuran MP3 maksimal 25 MB.");
-    $("#music-upload-status").textContent = "Mengunggah MP3...";
-    setSaveState("saving", "Mengunggah lagu...");
+    if (draft.music.tracks.length >= Project.MAX_MUSIC_TRACKS) return setError("music", t("ui.the.playlist.can.contain.up.to"));
+    if (file.type !== "audio/mpeg" && !file.name.toLowerCase().endsWith(".mp3")) return setError("music", t("ui.please.use.an.mp3.file"));
+    if (file.size > 25 * 1024 * 1024) return setError("music", t("ui.mp3.files.must.be.25.mb"));
+    I18n.bind($("#music-upload-status"), () => t("ui.uploading.mp3"));
+    setSaveState("saving", t("ui.uploading.song"));
     try {
       const result = await api.upload(file, "audio");
       const uploadedTrack = {
@@ -947,14 +941,14 @@
       };
       replaceMusicTracks([...draft.music.tracks, uploadedTrack]);
       activeMusicIndex = draft.music.tracks.length - 1;
-      $("#music-upload-status").textContent = `${file.name} siap digunakan.`;
+      I18n.bind($("#music-upload-status"), () => t("studio.fileReady", {name: file.name}));
       renderPlaylist();
       renderCatalog($("#music-search").value);
       updateActiveMusicEditor();
       scheduleSave();
     } catch (error) {
-      $("#music-upload-status").textContent = error.message;
-      setSaveState("error", "Lagu belum terunggah");
+      I18n.bind($("#music-upload-status"), () => I18n.error(error));
+      setSaveState("error", t("ui.song.not.uploaded"));
     }
   }
 
@@ -968,7 +962,7 @@
       if (clearBtn) clearBtn.disabled = !wishes.length;
       inbox.replaceChildren();
       if (!wishes.length) {
-        inbox.innerHTML = '<div class="empty-inbox"><strong>Belum ada wish</strong><p>Nanti pesan pertama akan muncul seperti secarik catatan kecil di sini.</p></div>';
+        inbox.innerHTML = `<div class="empty-inbox"><strong data-i18n="ui.no.wishes.yet">${t("ui.no.wishes.yet")}</strong><p data-i18n="ui.the.first.wish.will.appear.here">${t("ui.the.first.wish.will.appear.here")}</p></div>`;
         return;
       }
       wishes.forEach(entry => {
@@ -977,8 +971,10 @@
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
         deleteBtn.className = "wish-delete-button";
-        deleteBtn.setAttribute("aria-label", "Hapus catatan wish");
-        deleteBtn.setAttribute("title", "Hapus wish");
+        deleteBtn.setAttribute("aria-label", t("ui.delete.wish.note"));
+        deleteBtn.setAttribute("title", t("ui.delete.wish.note"));
+        deleteBtn.setAttribute("data-i18n-title", "ui.delete.wish.note");
+        deleteBtn.setAttribute("data-i18n-aria-label", "ui.delete.wish.note");
         deleteBtn.textContent = "×";
         deleteBtn.addEventListener("click", event => {
           event.stopPropagation();
@@ -991,14 +987,14 @@
         name.textContent = entry.recipient || draft.identity.recipient;
         const time = document.createElement("time");
         time.dateTime = entry.createdAt || "";
-        time.textContent = entry.createdAt ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.createdAt)) : "Baru saja";
+        I18n.bind(time, () => entry.createdAt ? new Intl.DateTimeFormat(I18n.locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.createdAt)) : t("ui.just.now"));
         footer.append(name, time);
         note.append(deleteBtn, quote, footer);
         inbox.appendChild(note);
       });
     } catch (error) {
       if (clearBtn) clearBtn.disabled = true;
-      inbox.innerHTML = `<div class="empty-inbox"><strong>Inbox belum dapat dimuat</strong><p>${escapeHtml(error.message)}</p></div>`;
+      inbox.innerHTML = `<div class="empty-inbox"><strong>${t("ui.the.inbox.could.not.be.loaded")}</strong><p>${escapeHtml(I18n.error(error))}</p></div>`;
     } finally {
       inbox.removeAttribute("aria-busy");
     }
@@ -1009,7 +1005,7 @@
     pendingDeleteWishId = wishId;
     pendingDeleteWishNode = noteElement || null;
     const previewText = String(wishText || "").trim();
-    $("#delete-wish-preview").textContent = previewText ? `"${previewText.slice(0, 60)}${previewText.length > 60 ? "..." : ""}"` : "Pesan wish";
+    I18n.bind($("#delete-wish-preview"), () => previewText ? `"${previewText.slice(0, 60)}${previewText.length > 60 ? "..." : ""}"` : t("ui.wish.message"));
     const dialog = $("#delete-wish-dialog");
     if (typeof dialog.showModal === "function") dialog.showModal();
   }
@@ -1027,7 +1023,7 @@
     if (!wishId) return closeDeleteWishDialog();
     const confirmButton = $("#confirm-delete-wish");
     confirmButton.disabled = true;
-    confirmButton.textContent = "Menghapus...";
+    I18n.bind(confirmButton, () => t("ui.deleting"));
     try {
       await api.deleteWish(wishId);
       closeDeleteWishDialog();
@@ -1037,7 +1033,7 @@
           node.remove();
           const inbox = $("#wish-inbox");
           if (inbox && !inbox.querySelector(".wish-note")) {
-            inbox.innerHTML = '<div class="empty-inbox"><strong>Belum ada wish</strong><p>Nanti pesan pertama akan muncul seperti secarik catatan kecil di sini.</p></div>';
+            inbox.innerHTML = `<div class="empty-inbox"><strong data-i18n="ui.no.wishes.yet">${t("ui.no.wishes.yet")}</strong><p data-i18n="ui.the.first.wish.will.appear.here">${t("ui.the.first.wish.will.appear.here")}</p></div>`;
             const clearBtn = $("#clear-all-wishes");
             if (clearBtn) clearBtn.disabled = true;
           }
@@ -1046,11 +1042,11 @@
         loadWishes();
       }
     } catch (error) {
-      alert(`Gagal menghapus wish: ${error.message}`);
+      alert(t("studio.deleteError", {message: I18n.error(error)}));
       closeDeleteWishDialog();
     } finally {
       confirmButton.disabled = false;
-      confirmButton.textContent = "Ya, hapus wish";
+      I18n.bind(confirmButton, () => t("ui.yes.delete.wish"));
     }
   }
 
@@ -1067,17 +1063,17 @@
   async function confirmClearAllWishes() {
     const confirmButton = $("#confirm-clear-wishes");
     confirmButton.disabled = true;
-    confirmButton.textContent = "Mengosongkan...";
+    I18n.bind(confirmButton, () => t("ui.clearing"));
     try {
       await api.clearAllWishes();
       closeClearWishesDialog();
       await loadWishes();
     } catch (error) {
-      alert(`Gagal mengosongkan wish: ${error.message}`);
+      alert(t("studio.clearError", {message: I18n.error(error)}));
       closeClearWishesDialog();
     } finally {
       confirmButton.disabled = false;
-      confirmButton.textContent = "Ya, hapus semua";
+      I18n.bind(confirmButton, () => t("ui.yes.delete.all"));
     }
   }
 
@@ -1245,8 +1241,8 @@
     canvas.className = "qr-gift-card-canvas";
     const context = canvas.getContext("2d");
     const theme = Project.getTheme(project.themeId);
-    const recipient = project.identity?.recipient || "Kamu";
-    const sender = project.identity?.sender || "Seseorang spesial";
+    const recipient = project.identity?.recipient || t("ui.you");
+    const sender = project.identity?.sender || t("ui.someone.special");
     const cocoa = theme.palette?.ink || "#332b27";
 
     context.fillStyle = palette.paper;
@@ -1288,7 +1284,7 @@
     context.textBaseline = "middle";
     context.font = '700 22px "Fredoka", sans-serif';
     context.letterSpacing = "2px";
-    context.fillText("A LITTLE BIRTHDAY SURPRISE", 540, 138);
+    context.fillText(t("ui.a.little.birthday.surprise"), 540, 138);
 
     context.fillStyle = "#ffffff";
     context.strokeStyle = cocoa;
@@ -1302,14 +1298,14 @@
     context.textAlign = "left";
     context.fillStyle = cocoa;
     context.font = '700 31px "Fredoka", sans-serif';
-    context.fillText("BIRTHDAY GIFT FOR", 418, 270);
+    context.fillText(t("ui.birthday.gift.for"), 418, 270);
     context.fillStyle = palette.ink;
     context.font = '700 64px "Fredoka", sans-serif';
     context.fillText(fitCanvasText(context, recipient, 535), 418, 340);
     context.fillStyle = cocoa;
     context.font = '600 31px "Caveat", cursive';
-    context.fillText("Scan untuk membuka kejutan kecil", 418, 405);
-    context.fillText("yang dibuat khusus untukmu.", 418, 447);
+    context.fillText(t("ui.scan.to.open.a.little.surprise"), 418, 405);
+    context.fillText(t("ui.made.especially.for.you"), 418, 447);
 
     context.fillStyle = "#ffffff";
     context.strokeStyle = cocoa;
@@ -1349,7 +1345,7 @@
     context.textAlign = "center";
     context.fillStyle = cocoa;
     context.font = '600 31px "Caveat", cursive';
-    context.fillText(fitCanvasText(context, `Made especially for you by ${sender}`, 780), 540, 1224);
+    context.fillText(fitCanvasText(context, t("qr.sender", {sender}), 780), 540, 1224);
     context.strokeStyle = palette.ink;
     context.lineWidth = 3;
     context.beginPath();
@@ -1365,7 +1361,7 @@
     const target = $("#qr-code");
     qrInstance = null;
     if (!window.QRCode) {
-      throw new Error("QR generator belum termuat. Refresh halaman untuk mencoba lagi.");
+      throw I18n.failure("ui.the.qr.generator.has.not.loaded");
     }
     const probe = document.createElement("div");
     probe.hidden = true;
@@ -1378,7 +1374,7 @@
       correctLevel: window.QRCode.CorrectLevel.H
     });
     const model = qrInstance._oQRCode;
-    if (!model?.getModuleCount || !model?.isDark) throw new Error("Data QR belum dapat dirender.");
+    if (!model?.getModuleCount || !model?.isDark) throw I18n.failure("ui.the.qr.code.could.not.be");
     if (document.fonts?.ready) await document.fonts.ready;
     const palette = QR_PALETTES[qrPaletteKey];
     const [illustration, decorations] = await Promise.all([
@@ -1396,11 +1392,11 @@
     const version = ++qrRenderVersion;
     const message = document.createElement("p");
     message.className = "qr-render-message";
-    message.textContent = "Menyiapkan preview kartu QR...";
+    I18n.bind(message, () => t("ui.preparing.qr.card.preview"));
     target.replaceChildren(message);
     qrRenderPromise = buildQrGiftCard(url, version).catch(error => {
       if (version === qrRenderVersion) {
-        message.textContent = error.message || "Kartu QR belum dapat dibuat. Coba refresh halaman.";
+        I18n.bind(message, () => I18n.error(error) || t("ui.the.qr.card.could.not.be"));
         target.replaceChildren(message);
       }
       return null;
@@ -1412,13 +1408,13 @@
     const published = draft.status === "published";
     const pending = published && hasUnpublishedChanges;
     const button = $("#publish-button");
-    $("#publish-status").textContent = pending ? "CHANGES NOT LIVE" : published ? "PUBLISHED" : "DRAFT";
+    I18n.bind($("#publish-status"), () => pending ? t("status.pending") : published ? t("status.published") : t("status.draft"));
     $("#published-result").hidden = !published;
     button.classList.toggle("is-publishing", isPublishing);
     button.classList.toggle("is-live", published && !pending && !isPublishing);
-    button.textContent = isPublishing
-      ? "Mempublikasikan..."
-      : pending ? "Publish perubahan" : published ? "Kado sudah live" : "Publish kado";
+    I18n.bind(button, () => isPublishing
+      ? t("ui.publishing")
+      : pending ? t("ui.publish.changes") : published ? t("ui.gift.is.live") : t("ui.publish.gift"));
     button.disabled = isPublishing || (published && !pending);
     if (!published) return;
     updateQrPalettePicker();
@@ -1427,9 +1423,9 @@
     $("#open-public-gift").href = url;
     const syncNote = $("#publish-sync-note");
     syncNote.dataset.state = pending ? "pending" : "live";
-    syncNote.textContent = pending
-      ? "Preview terbaru belum ada di link gift. Publish perubahan dahulu sebelum menyalin link atau QR."
-      : "Link gift sudah memakai versi terbaru yang dipublish.";
+    I18n.bind(syncNote, () => pending
+      ? t("ui.your.latest.preview.is.not.live")
+      : t("ui.the.gift.link.shows.the.latest"));
     $("#copy-gift-url").disabled = pending;
     $("#download-qr").disabled = pending;
     $("#open-public-gift").classList.toggle("is-disabled", pending);
@@ -1437,12 +1433,7 @@
 
     const unboxWaBtn = $("#btn-unbox-whatsapp");
     if (unboxWaBtn) {
-      const waMsg = encodeURIComponent(
-        `Halo admin For You, Always! ✨\n\n` +
-        `Saya sudah selesai mengedit kado Birthday Scrapbook saya (ID: ${projectId}).\n` +
-        `Link Kado: ${url}\n\n` +
-        `Mohon kado fisik / hampers Gift Box saya segera dirakit dan dikirimkan yaa. Terima kasih! 🙏`
-      );
+      const waMsg = encodeURIComponent(t("studio.whatsapp", {id: projectId, url}));
       unboxWaBtn.href = `https://wa.me/6281936109076?text=${waMsg}`;
       unboxWaBtn.classList.toggle("is-disabled", pending);
       unboxWaBtn.setAttribute("aria-disabled", String(pending));
@@ -1476,7 +1467,7 @@
     if (!workerSupportsThemes && draft.themeId !== Project.DEFAULT_THEME_ID) {
       updateBackendThemeWarning();
       const box = $("#publish-errors");
-      box.textContent = "Tema Dubu & Dudu belum bisa dipublish karena Worker production belum schema v3.";
+      I18n.bind(box, () => t("ui.this.theme.cannot.be.published.until"));
       box.hidden = false;
       return;
     }
@@ -1496,12 +1487,13 @@
     isPublishing = true;
     updatePublishedResult();
     try {
+      await saveDraft("draft");
       const payload = await saveDraft("published");
       draft.status = "published";
       updatePublishedResult(payload.giftUrl);
     } catch (error) {
       const box = $("#publish-errors");
-      box.textContent = error.message;
+      I18n.bind(box, () => I18n.error(error));
       box.hidden = false;
     } finally {
       isPublishing = false;
@@ -1511,18 +1503,18 @@
 
   async function downloadQr() {
     const status = $("#download-status");
-    status.textContent = "Menyiapkan kartu QR...";
+    I18n.bind(status, () => t("ui.preparing.qr.card"));
     let canvas = await qrRenderPromise;
     if (!canvas) canvas = $("#qr-code canvas");
     if (!canvas) {
-      status.textContent = "Kartu QR belum siap. Coba lagi sebentar.";
+      I18n.bind(status, () => t("ui.the.qr.card.is.not.ready"));
       return;
     }
 
     const sourceBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     const blob = sourceBlob ? await addPngDpiMetadata(sourceBlob, 300) : null;
     if (!blob) {
-      status.textContent = "QR belum dapat diunduh. Coba lagi.";
+      I18n.bind(status, () => t("ui.the.qr.card.could.not.be.2"));
       return;
     }
 
@@ -1534,7 +1526,7 @@
     document.body.append(link);
     link.click();
     link.remove();
-    status.textContent = `Kartu QR ${projectId} berhasil disiapkan.`;
+    I18n.bind(status, () => t("qr.ready", {id: projectId}));
     window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1_000);
   }
 
@@ -1567,6 +1559,31 @@
   }
 
   function bindEvents() {
+    const languageInfo = $("#language-info");
+    document.addEventListener("pointerdown", event => {
+      if (!languageInfo.contains(event.target)) languageInfo.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && languageInfo.open) {
+        languageInfo.open = false;
+        $("summary", languageInfo).focus();
+      }
+    });
+    $("#studio-language").addEventListener("change", () => {
+      // No form rebuild: retain focus, step, cropper, uploads, and typed messages.
+      readForm();
+      draft.identity.subtitle = $("#subtitle").value;
+      draft.galleryRoom.subtitle = $("#gallery-room-subtitle").value;
+      Project.changeLanguage(draft, $("#studio-language").value);
+      $("#subtitle").value = draft.identity.subtitle;
+      $("#gallery-room-subtitle").value = draft.galleryRoom.subtitle;
+      I18n.setLanguage(draft.settings.language);
+      clearErrors();
+      syncCatalogPlaybackButtons();
+      if (currentStep === 6) loadWishes();
+      scheduleSave(true);
+      schedulePreview();
+    });
     $("#studio-form").addEventListener("input", event => {
       if (event.target.type === "file") return;
       if (event.target === $("#music-search")) return;
@@ -1637,7 +1654,7 @@
       cropZoomValue = nextZoomValue;
     });
     $$('[data-warm-preset]').forEach(button => button.addEventListener("click", () => {
-      $("#warm-message").value = WARM_PRESETS[button.dataset.warmPreset] || "";
+      $("#warm-message").value = WARM_PRESETS[button.dataset.warmPreset]?.() || "";
       $("#warm-count").textContent = String($("#warm-message").value.length);
       setError("warmWish", "");
       scheduleSave(true);
@@ -1663,8 +1680,8 @@
     $("#music-file").addEventListener("change", event => uploadMusic(event.target.files[0]));
     $("#studio-audio-toggle").addEventListener("click", async () => {
       const audio = $("#studio-audio");
-      if (!audio.src) return setError("music", "Pilih atau preview lagu terlebih dahulu.");
-      try { audio.paused ? await audio.play() : audio.pause(); } catch (_) { setError("music", "Preview lagu belum dapat diputar."); }
+      if (!audio.src) return setError("music", t("ui.choose.or.preview.a.song.first"));
+      try { audio.paused ? await audio.play() : audio.pause(); } catch (_) { setError("music", t("ui.the.song.preview.could.not.play")); }
     });
     $("#studio-audio").addEventListener("play", () => {
       setPlaybackButton($("#studio-audio-toggle"), true);
@@ -1683,7 +1700,7 @@
       $("#studio-seek").value = audio.duration ? String((audio.currentTime / audio.duration) * 100) : "0";
     });
     $("#studio-audio").addEventListener("error", () => {
-      setError("music", "File audio tidak dapat dibuka dari CDN. Coba lagu lain atau periksa URL medianya.");
+      setError("music", t("ui.the.audio.file.is.unavailable.from"));
     });
     $("#studio-seek").addEventListener("input", event => {
       const audio = $("#studio-audio");
@@ -1699,8 +1716,8 @@
     $("#copy-gift-url").addEventListener("click", async () => {
       if (hasUnpublishedChanges) return;
       await navigator.clipboard.writeText($("#gift-url").value);
-      $("#copy-gift-url").textContent = "Copied";
-      window.setTimeout(() => { $("#copy-gift-url").textContent = "Copy"; }, 1200);
+      I18n.bind($("#copy-gift-url"), () => t("common.copied"));
+      window.setTimeout(() => { I18n.bind($("#copy-gift-url"), () => t("common.copy")); }, 1200);
     });
     $$('[data-qr-palette]').forEach(button => button.addEventListener("click", () => {
       qrPaletteKey = button.dataset.qrPalette;
@@ -1729,6 +1746,7 @@
         && health.themeIds.includes("dubu-duu")
         && health.themeIds.includes("nailong");
       draft = Project.normalizeProject(payload.project || payload, projectId);
+      hasUnpublishedChanges = Boolean(payload.hasUnpublishedChanges);
       fillForm(draft);
       await loadCatalog();
       bindEvents();
@@ -1739,7 +1757,7 @@
       const unauthorized = error.status === 401 || error.status === 403;
       showState(
         unauthorized ? "Magic link sudah tidak valid" : "Studio belum dapat dibuka",
-        unauthorized ? "Pastikan kamu membuka magic link yang diberikan setelah pembelian." : error.message,
+        unauthorized ? "Pastikan kamu membuka magic link yang diberikan setelah pembelian." : I18n.error(error),
         { sticker: unauthorized ? "ACCESS DENIED" : "LOAD ERROR", retry: !unauthorized }
       );
     }

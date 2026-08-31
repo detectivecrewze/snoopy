@@ -399,3 +399,42 @@ test("pakasir gateway contract: forced status published in payload is ignored â€
   assert.ok(created, "project should appear in admin list");
   assert.equal(created.status, "draft", "project status should be draft, not published");
 });
+
+
+test("language drafts stay private until Publish across all themes and survive omitted updates", async () => {
+  for (const themeId of ["snoopy", "dubu-duu", "nailong"]) {
+    const env = makeEnv();
+    const created = await call(env, "/api/admin/projects", {method:"POST",token:env.ADMIN_SECRET,body:{idempotencyKey:"language-" + themeId}});
+    const id = created.payload.projectId;
+    const token = tokenFromStudioUrl(created.payload.studioUrl);
+    const studio = await call(env, "/api/studio/" + id, {token});
+    assert.equal(studio.payload.project.settings.language,"id");
+    let project = completeProject(studio.payload.project);
+    project.themeId = themeId;
+    const save = (project,status="draft") => call(env, "/api/studio/" + id, {method:"PUT",token,body:{project,status}});
+    project = (await save(project,"published")).payload.project;
+    project.settings.language = "en";
+    const personal = JSON.stringify([project.identity,project.warmWish,project.gallery,project.music,project.letter]);
+    let response = await save(project);
+    assert.equal(response.payload.project.settings.language,"en");
+    assert.equal((await call(env,"/api/gift/" + id)).payload.project.settings.language,"id");
+    const reopened = await call(env,"/api/studio/" + id,{token});
+    assert.equal(reopened.payload.project.settings.language,"en");
+    assert.equal(reopened.payload.hasUnpublishedChanges,true);
+    delete project.settings.language;
+    response = await save(project);
+    assert.equal(response.payload.project.settings.language,"en");
+    project = response.payload.project;
+    assert.equal(JSON.stringify([project.identity,project.warmWish,project.gallery,project.music,project.letter]), personal);
+    await save(project,"published");
+    assert.equal((await call(env,"/api/gift/" + id)).payload.project.settings.language,"en");
+    assert.equal((await call(env,"/api/studio/" + id,{token})).payload.hasUnpublishedChanges,false);
+    project.settings.language = "id";
+    await save(project);
+    assert.equal((await call(env,"/api/gift/" + id)).payload.project.settings.language,"en");
+    await save(project,"published");
+    assert.equal((await call(env,"/api/gift/" + id)).payload.project.settings.language,"id");
+    project.settings.language = "fr";
+    assert.equal((await save(project)).payload.project.settings.language,"id");
+  }
+});

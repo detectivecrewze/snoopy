@@ -6,6 +6,22 @@
   "use strict";
 
   const SCHEMA_VERSION = 3;
+  const DEFAULT_SUBTITLES = Object.freeze({
+    id: Object.freeze({home: "Empat kejutan kecil yang dibuat khusus untukmu.", gallery: "Kumpulan momen yang dipilih khusus untukmu."}),
+    en: Object.freeze({home: "Four little surprises made especially for you.", gallery: "A collection of moments chosen just for you."})
+  });
+  function normalizeLanguage(value) { return value === "en" ? "en" : "id"; }
+  function changeLanguage(project, value) {
+    const language = normalizeLanguage(value);
+    for (const [section, key] of [["identity", "home"], ["galleryRoom", "gallery"]]) {
+      if (project[section] && Object.values(DEFAULT_SUBTITLES).some(defaults => project[section].subtitle === defaults[key])) {
+        project[section].subtitle = DEFAULT_SUBTITLES[language][key];
+      }
+    }
+    project.settings = {...project.settings, language};
+    return project;
+  }
+
   const MAX_GALLERY_ITEMS = 15;
   const MAX_MUSIC_TRACKS = 3;
   const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{2,63}$/;
@@ -159,14 +175,14 @@
       gallery: [{ id: makeId("media"), mediaType: "image", mediaUrl: "", imageUrl: "", title: "", story: "" }],
       music: { tracks: [], sourceType: "catalog", catalogId: "", audioUrl: "", coverUrl: "", title: "", artist: "" },
       letter: { greeting: "", paragraphs: [], signoff: "" },
-      settings: { wishEnabled: true },
+      settings: { wishEnabled: true, language: "id" },
       createdAt: "",
       updatedAt: "",
       publishedAt: null
     };
   }
 
-  function normalizeProject(input, projectId) {
+  function normalizeProject(input, projectId, existing = null) {
     const source = input && typeof input === "object" ? input : {};
     const fallback = emptyProject(projectId || text(source.projectId, "new-gift"));
     const identity = source.identity && typeof source.identity === "object" ? source.identity : {};
@@ -175,6 +191,8 @@
     const music = source.music && typeof source.music === "object" ? source.music : {};
     const letter = source.letter && typeof source.letter === "object" ? source.letter : {};
     const settings = source.settings && typeof source.settings === "object" ? source.settings : {};
+    fallback.identity.subtitle = DEFAULT_SUBTITLES[normalizeLanguage(Object.hasOwn(settings, "language") ? settings.language : existing?.settings?.language)].home;
+    fallback.galleryRoom.subtitle = DEFAULT_SUBTITLES[normalizeLanguage(Object.hasOwn(settings, "language") ? settings.language : existing?.settings?.language)].gallery;
     const gallerySource = Array.isArray(source.gallery) ? source.gallery.slice(0, MAX_GALLERY_ITEMS) : [];
     const gallery = gallerySource.map((item, index) => {
       const mediaType = item && item.mediaType === "video" ? "video" : "image";
@@ -232,7 +250,7 @@
           : text(letter.body).split(/\n\s*\n/).map(item => item.trim()).filter(Boolean),
         signoff: text(letter.signoff, "")
       },
-      settings: { wishEnabled: settings.wishEnabled !== false },
+      settings: { wishEnabled: settings.wishEnabled !== false, language: normalizeLanguage(Object.hasOwn(settings, "language") ? settings.language : existing?.settings?.language) },
       createdAt: text(source.createdAt, ""),
       updatedAt: text(source.updatedAt, ""),
       publishedAt: source.publishedAt || null
@@ -242,20 +260,21 @@
   function validateProject(project, options = {}) {
     const normalized = normalizeProject(project, project && project.projectId);
     const errors = {};
+    const validationText = (key, fallback) => globalThis.GiftI18n ? globalThis.GiftI18n.t(key, {}, normalized.settings.language) : fallback;
     const add = (field, message) => { errors[field] = message; };
 
-    if (!PROJECT_ID_PATTERN.test(normalized.projectId)) add("projectId", "Project ID tidak valid.");
-    if (normalized.identity.recipient.length < 2) add("recipient", "Nama penerima wajib diisi.");
-    if (normalized.identity.sender.length < 2) add("sender", "Nama pengirim wajib diisi.");
-    if (!normalized.identity.birthdayDate) add("birthdayDate", "Tanggal ulang tahun wajib diisi.");
-    if (normalized.warmWish.message.length < 3) add("warmWish", "Ucapan singkat wajib diisi.");
-    if (normalized.galleryRoom.title.length < 2) add("galleryRoomTitle", "Nama gallery room wajib diisi.");
-    if (!normalized.gallery.length || !normalized.gallery[0].mediaUrl) add("gallery", "Tambahkan setidaknya satu foto atau video.");
-    if (!normalized.music.tracks.length) add("music", "Pilih atau unggah setidaknya satu lagu.");
-    if (normalized.music.tracks.some(track => !track.audioUrl || !track.title)) add("musicTitle", "Setiap lagu wajib memiliki file dan judul.");
-    if (!normalized.letter.greeting) add("greeting", "Greeting surat wajib diisi.");
-    if (!normalized.letter.paragraphs.length) add("letter", "Isi surat wajib diisi.");
-    if (!normalized.letter.signoff) add("signoff", "Signoff surat wajib diisi.");
+    if (!PROJECT_ID_PATTERN.test(normalized.projectId)) add("projectId", validationText("ui.invalid.project.id", "Project ID tidak valid."));
+    if (normalized.identity.recipient.length < 2) add("recipient", validationText("ui.please.enter.the.recipient.s.name", "Nama penerima wajib diisi."));
+    if (normalized.identity.sender.length < 2) add("sender", validationText("ui.please.enter.the.sender.s.name", "Nama pengirim wajib diisi."));
+    if (!normalized.identity.birthdayDate) add("birthdayDate", validationText("ui.please.enter.the.birthday.date", "Tanggal ulang tahun wajib diisi."));
+    if (normalized.warmWish.message.length < 3) add("warmWish", validationText("ui.please.write.a.birthday.wish", "Ucapan singkat wajib diisi."));
+    if (normalized.galleryRoom.title.length < 2) add("galleryRoomTitle", validationText("ui.please.name.your.gallery.room", "Nama gallery room wajib diisi."));
+    if (!normalized.gallery.length || !normalized.gallery[0].mediaUrl) add("gallery", validationText("ui.please.add.at.least.one.photo", "Tambahkan setidaknya satu foto atau video."));
+    if (!normalized.music.tracks.length) add("music", validationText("ui.please.choose.or.upload.a.song", "Pilih atau unggah setidaknya satu lagu."));
+    if (normalized.music.tracks.some(track => !track.audioUrl || !track.title)) add("musicTitle", validationText("ui.every.song.needs.an.audio.file", "Setiap lagu wajib memiliki file dan judul."));
+    if (!normalized.letter.greeting) add("greeting", validationText("ui.please.add.a.letter.greeting", "Greeting surat wajib diisi."));
+    if (!normalized.letter.paragraphs.length) add("letter", validationText("ui.please.write.your.letter", "Isi surat wajib diisi."));
+    if (!normalized.letter.signoff) add("signoff", validationText("ui.please.add.a.letter.signoff", "Signoff surat wajib diisi."));
 
     if (!options.forPublish) {
       return { valid: true, errors: {}, project: normalized };
@@ -264,7 +283,7 @@
   }
 
   function formatBirthdayDate(value, locale = "id-ID") {
-    if (!value) return "Hari spesialmu";
+    if (!value) return locale.startsWith("en") ? "Your special day" : "Hari spesialmu";
     const isoMatch = /^\d{4}-\d{2}-\d{2}$/.test(value);
     if (!isoMatch) return value;
     const date = new Date(`${value}T00:00:00`);
@@ -285,6 +304,9 @@
 
   return {
     SCHEMA_VERSION,
+    normalizeLanguage,
+    changeLanguage,
+    DEFAULT_SUBTITLES,
     MAX_GALLERY_ITEMS,
     MAX_MUSIC_TRACKS,
     PROJECT_ID_PATTERN,

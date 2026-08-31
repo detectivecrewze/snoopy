@@ -2,6 +2,8 @@
   "use strict";
 
   const Project = window.GiftProject;
+  const I18n = window.GiftI18n;
+  const t = (key, params) => I18n.t(key, params);
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,9 +42,10 @@
     document.body.classList.add("app-loading");
     $("#app-state").dataset.state = type;
     $("#state-loader").hidden = type !== "loading";
-    $("#state-eyebrow").textContent = type === "loading" ? "Sebentar ya..." : type === "not-found" ? "Kado belum ditemukan" : "Pitanya tersangkut";
-    $("#state-title").textContent = title;
-    $("#state-message").textContent = message;
+    I18n.bind($("#state-eyebrow"), () => type === "loading" ? t("ui.just.a.moment") : type === "not-found" ? t("ui.gift.not.found") : t("ui.something.went.wrong"));
+    $("#state-title").textContent = config ? title : type === "loading" ? "Membuka kejutan / Opening your surprise" : "Kado belum dapat dibuka / Gift unavailable";
+    $("#state-message").textContent = config ? message : type === "loading" ? "Mohon tunggu / Please wait." : "Periksa link atau coba lagi sebentar. / Check the link or try again shortly.";
+    if (!config) { $("#state-eyebrow").textContent = "Birthday Gift"; $("#state-retry").textContent = "Coba lagi / Try again"; }
     $("#state-retry").hidden = type === "not-found";
   }
 
@@ -55,21 +58,21 @@
   function fillContent() {
     const identity = config.identity;
     $("#recipient-name").textContent = `${identity.recipient || "Birthday Star"}!`;
-    $("#gate-recipient").textContent = identity.recipient || "you";
-    $("#gate-sender").textContent = identity.sender || "with love";
-    $("#birthday-date").textContent = Project.formatBirthdayDate(identity.birthdayDate);
+    I18n.bind($("#gate-recipient"), () => identity.recipient || t("fallback.you"));
+    I18n.bind($("#gate-sender"), () => identity.sender || t("fallback.love"));
+    $("#birthday-date").textContent = Project.formatBirthdayDate(identity.birthdayDate, I18n.locale);
     $("#home-subtitle").textContent = identity.subtitle;
-    $("#wish-message").textContent = config.warmWish.message || "Semoga hari istimewamu dipenuhi kebahagiaan.";
+    I18n.bind($("#wish-message"), () => config.warmWish.message || t("ui.may.your.special.day.be.filled"));
     $("#wish-signature").textContent = config.warmWish.signature || identity.sender;
-    $("#letter-heading").textContent = config.letter.greeting || `Dear ${identity.recipient},`;
+    I18n.bind($("#letter-heading"), () => config.letter.greeting || t("letter.greeting", {name: identity.recipient}));
     const galleryRoom = config.galleryRoom || {};
     const galleryTitle = galleryRoom.title || "Gallery Room";
-    const gallerySubtitle = galleryRoom.subtitle || "Kumpulan momen yang dipilih khusus untukmu.";
+    const gallerySubtitle = galleryRoom.subtitle || t("ui.a.collection.of.moments.chosen.just");
     $("#memory-card-title").textContent = galleryTitle;
     $("#memory-card-description").textContent = gallerySubtitle;
     $("#memories-title").textContent = galleryTitle;
     $("#memories-subtitle").textContent = gallerySubtitle;
-    document.title = `A Birthday Surprise for ${identity.recipient || "You"}`;
+    document.title = t("gift.title", {name: identity.recipient || t("fallback.you")});
   }
 
   function applyTheme() {
@@ -91,8 +94,10 @@
     $$("[data-gif]").forEach(slot => {
       const key = slot.dataset.gif;
       const source = theme.gifs[key];
+      const themeAlt = t(`theme.${theme.id}.${key}`);
       const image = $("img", slot);
       if (!image) return;
+      image.alt = themeAlt;
       if (image.getAttribute("src") === source && !image.hidden && slot.dataset.assetState === "ready") {
         return;
       }
@@ -100,7 +105,7 @@
       image.onerror = null;
       image.hidden = true;
       image.removeAttribute("src");
-      image.alt = theme.alt[key] || "";
+      image.alt = t(`theme.${theme.id}.${key}`);
       slot.dataset.assetState = source ? "loading" : "placeholder";
       if (!source) return;
       image.onerror = () => { image.hidden = true; slot.dataset.assetState = "placeholder"; };
@@ -135,8 +140,8 @@
     const video = $("#memory-video");
     const placeholder = $("#photo-placeholder");
     $("#memory-title").textContent = memory.title || `Media ${memoryIndex + 1}`;
-    $("#memory-caption").textContent = memory.story || "Satu momen kecil yang layak disimpan.";
-    placeholder.innerHTML = `MEDIA KAMU<br><small>${String(memoryIndex + 1).padStart(2, "0")}</small>`;
+    I18n.bind($("#memory-caption"), () => memory.story || t("ui.a.little.moment.worth.keeping"));
+    placeholder.innerHTML = `${t("media.placeholder")}<br><small>${String(memoryIndex + 1).padStart(2, "0")}</small>`;
     image.hidden = true;
     video.hidden = true;
     image.removeAttribute("src");
@@ -166,7 +171,7 @@
   }
 
   function setupMemories() {
-    memories = config.gallery.length ? config.gallery : [{ mediaType: "image", mediaUrl: "", title: "Media spesialmu", story: "" }];
+    memories = config.gallery.length ? config.gallery : [{ mediaType: "image", mediaUrl: "", title: t("media.special"), story: "" }];
     const memoryDots = $("#memory-dots");
     memoryDots.replaceChildren();
     $(".memory-stage").classList.toggle("is-single", memories.length <= 1);
@@ -176,7 +181,7 @@
     memories.forEach((_, index) => {
       const dot = document.createElement("button");
       dot.type = "button";
-      dot.setAttribute("aria-label", `Tampilkan media ${index + 1}`);
+      dot.setAttribute("aria-label", t("media.show", {count: index + 1}));
       dot.addEventListener("click", () => renderMemory(index));
       memoryDots.appendChild(dot);
     });
@@ -191,7 +196,7 @@
   function updatePlayerState() {
     const playing = !audio.paused && !audio.ended;
     $("#play-button").classList.toggle("is-playing", playing);
-    $("#play-button").setAttribute("aria-label", playing ? "Pause song" : "Play song");
+    $("#play-button").setAttribute("aria-label", playing ? t("gift.pause") : t("gift.play"));
     $("#record").classList.toggle("is-playing", playing);
   }
 
@@ -207,17 +212,17 @@
     const track = tracks[index];
     if (!track) {
       audio.removeAttribute("src");
-      $("#track-name").textContent = "Belum ada lagu";
-      $("#artist-name").textContent = "Playlist masih kosong";
-      $("#music-help").textContent = "Lagu belum dipilih.";
+      I18n.bind($("#track-name"), () => t("ui.no.song.yet"));
+      I18n.bind($("#artist-name"), () => t("ui.the.playlist.is.empty"));
+      I18n.bind($("#music-help"), () => t("ui.no.song.selected.yet"));
       return;
     }
     musicIndex = index;
     audio.src = track.audioUrl;
     audio.load();
-    $("#track-name").textContent = track.title || `Lagu ${index + 1}`;
-    $("#artist-name").textContent = track.artist || "Untukmu";
-    $("#music-help").textContent = `Lagu ${index + 1} dari ${tracks.length}`;
+    I18n.bind($("#track-name"), () => track.title || t("music.track", {count: index + 1}));
+    I18n.bind($("#artist-name"), () => track.artist || t("ui.for.you"));
+    I18n.bind($("#music-help"), () => t("music.position", {count: index + 1, total: tracks.length}));
     $("#previous-track").disabled = tracks.length < 2;
     $("#next-track").disabled = tracks.length < 2;
     if (autoplay) audio.play().catch(() => {});
@@ -235,7 +240,7 @@
   }
 
   function buildLetter() {
-    const greeting = config.letter.greeting || `Dear ${config.identity.recipient},`;
+    const greeting = config.letter.greeting || t("letter.greeting", {name: config.identity.recipient});
     const paragraphs = config.letter.paragraphs || [];
     const signoff = config.letter.signoff || config.identity.sender;
     fullLetterMarkup = `<strong>${escapeHtml(greeting)}</strong>${paragraphs.map(value => `\n\n${escapeHtml(value)}`).join("")}\n\n<em>${escapeHtml(signoff)}</em>`;
@@ -266,6 +271,7 @@
 
   function applyProject(input) {
     config = Project.normalizeProject(input, projectId);
+    I18n.setLanguage(config.settings.language);
     if (!api && previewMode) api = { submitWish: async wish => ({ wish }) };
     applyTheme();
     fillContent();
@@ -323,14 +329,14 @@
     const wish = wishInput.value.trim();
     const status = $("#wish-status");
     if (wish.length < 3) {
-      status.textContent = "Tulis setidaknya beberapa karakter agar harapanmu bisa dikirim.";
+      I18n.bind(status, () => t("ui.write.a.few.characters.so.we"));
       wishInput.focus();
       return;
     }
     cakeButton.disabled = true;
     wishInput.disabled = true;
     status.classList.add("is-loading");
-    status.textContent = "Sedang mengirim harapanmu...";
+    I18n.bind(status, () => t("ui.sending.your.wish"));
     try {
       const result = await api.submitWish(wish, config.identity.recipient);
       $("#submitted-wish-text").textContent = result.wish || wish;
@@ -343,7 +349,7 @@
       }, reducedMotion ? 20 : 500);
     } catch (error) {
       status.classList.remove("is-loading");
-      status.textContent = error.message || "Harapanmu belum terkirim. Coba lagi ya.";
+      I18n.bind(status, () => I18n.error(error) || t("ui.your.wish.was.not.sent.please"));
       cakeButton.disabled = false;
       wishInput.disabled = false;
       wishInput.focus();
@@ -365,7 +371,7 @@
   $("#memory-next").addEventListener("click", () => renderMemory(memoryIndex + 1));
 
   audio.addEventListener("loadedmetadata", () => { $("#duration").textContent = formatTime(audio.duration); });
-  audio.addEventListener("error", () => { $("#music-help").textContent = "Lagu belum dapat dimuat. Silakan coba beberapa saat lagi."; });
+  audio.addEventListener("error", () => { I18n.bind($("#music-help"), () => t("ui.the.song.could.not.load.please")); });
   audio.addEventListener("timeupdate", () => {
     $("#current-time").textContent = formatTime(audio.currentTime);
     $("#seek").value = audio.duration ? String((audio.currentTime / audio.duration) * 100) : "0";
@@ -378,7 +384,7 @@
   });
   $("#play-button").addEventListener("click", async () => {
     try { audio.paused ? await audio.play() : audio.pause(); }
-    catch (_) { $("#music-help").textContent = "Lagu belum dapat diputar. Coba tekan play sekali lagi."; }
+    catch (_) { I18n.bind($("#music-help"), () => t("ui.the.song.could.not.play.please")); }
   });
   $("#previous-track").addEventListener("click", () => moveMusicTrack(-1));
   $("#next-track").addEventListener("click", () => moveMusicTrack(1));

@@ -84,3 +84,11 @@ npm run check
 Perintah tersebut menjalankan pemeriksaan sintaks dan suite Node untuk kontrak frontend, autentikasi admin, lifecycle project, upload R2, publish, gift publik, wish inbox, archive/restore, penghapusan, CORS, serta idempotency.
 
 Telegram tidak digunakan lagi. Wish penerima disimpan di KV dan dibaca melalui Wish Inbox studio.
+
+## Bahasa studio dan hadiah
+
+Selector Bahasa Indonesia / English di header studio menyimpan `settings.language` (`id` atau `en`). Proyek lama tanpa field ini tetap Indonesia; schema tetap versi 3. Kamus UI dan preset berada di `shared/i18n.js`. Tulisan pribadi tidak diterjemahkan; hanya subtitle utama dan galeri yang masih persis default bawaan boleh mengikuti bahasa.
+
+Autosave menyimpan bahasa draft. Hadiah publik baru berubah setelah Publish, termasuk setelah studio dibuka ulang. Respons save diperiksa sebelum dianggap berhasil: Worker lama yang membuang field bahasa memunculkan peringatan. Publish melakukan save draft terlebih dahulu untuk memeriksa kompatibilitas.
+
+Saat deployment disetujui, deploy Worker lebih dahulu, baru frontend (cache script versi `20260901-1`). Jangan membalik urutannya. Pengujian bahasa memakai mock KV/R2 dan localhost; tidak memerlukan transaksi atau perubahan data production.

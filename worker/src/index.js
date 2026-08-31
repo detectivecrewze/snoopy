@@ -255,6 +255,7 @@ async function handleGetStudio(request, env, projectId) {
     : record;
   return json(request, env, {
     project: publicProject(studioProject),
+    hasUnpublishedChanges: Boolean(savedDraft),
     giftUrl: absoluteUrl(env.PUBLIC_GIFT_BASE_URL, `/gift/${projectId}`)
   }, 200, { "Cache-Control": "no-store" });
 }
@@ -266,7 +267,9 @@ async function handleSaveStudio(request, env, projectId) {
   const body = await readJson(request);
   const requestedStatus = body.status === "published" ? "published" : "draft";
   const studioStatus = requestedStatus === "published" ? "published" : existing.status === "published" ? "published" : "draft";
-  const normalized = normalizeProject({ ...(body.project || {}), status: studioStatus }, projectId, existing);
+  const savedDraft = await env.GIFT_KV.get(`${STUDIO_DRAFT_PREFIX}${projectId}`, "json");
+  const previous = savedDraft ? { ...existing, settings: savedDraft.settings || existing.settings } : existing;
+  const normalized = normalizeProject({ ...(body.project || {}), status: studioStatus }, projectId, previous);
   if (requestedStatus === "published") {
     const errors = validatePublishedProject(normalized);
     if (Object.keys(errors).length) throw new HttpError(422, "Project belum lengkap untuk dipublikasikan.", errors);
@@ -571,6 +574,7 @@ async function route(request, env) {
     ok: true,
     service: "snoopy-gift-api",
     schemaVersion: SCHEMA_VERSION,
+    languages: ["id", "en"],
     themeIds: [...SUPPORTED_THEME_IDS]
   });
 

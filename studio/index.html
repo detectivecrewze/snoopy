@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/studio/styles.css?v=20260820-16">
+  <link rel="stylesheet" href="/studio/styles.css?v=20260901-2">
 </head>
 <body>
   <div class="studio-grain" aria-hidden="true"></div>
@@ -18,9 +18,9 @@
   <main class="studio-state" id="studio-state" aria-live="polite">
     <div class="state-note">
       <span class="state-sticker" id="state-sticker">STUDIO</span>
-      <h1 id="studio-state-title">Membuka meja kerja...</h1>
-      <p id="studio-state-message">Sebentar, kami sedang menyiapkan draft kadomu.</p>
-      <button class="comic-button comic-button--red" id="studio-retry" type="button" hidden>Coba lagi</button>
+      <h1 id="studio-state-title">Membuka studio / Opening studio...</h1>
+      <p id="studio-state-message">Mohon tunggu / Please wait.</p>
+      <button class="comic-button comic-button--red" id="studio-retry" type="button" hidden data-i18n="ui.try.again">Coba lagi</button>
     </div>
   </main>
 
@@ -30,115 +30,126 @@
         <span>FOR YOU</span>
         <strong>Gift Studio</strong>
       </a>
+      <div class="language-controls">
+        <label class="language-picker" for="studio-language"><span data-i18n="language.label">Bahasa</span><select id="studio-language"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></label>
+        <details class="language-info" id="language-info">
+          <summary aria-label="Tentang pilihan bahasa" data-i18n-aria-label="language.about" aria-controls="language-help"><span aria-hidden="true">i</span></summary>
+          <div class="language-help-card" id="language-help">
+            <strong data-i18n="language.about">Tentang pilihan bahasa</strong>
+            <p data-i18n="language.help"></p>
+          </div>
+        </details>
+      </div>
       <div class="save-state" id="save-state" data-state="saved">
         <i aria-hidden="true"></i>
-        <span>Draft tersimpan</span>
+        <span data-i18n="ui.draft.saved">Draft tersimpan</span>
       </div>
     </header>
 
+    <p id="backend-language-warning" class="backend-theme-warning" role="alert" data-i18n="language.unsupported" hidden></p>
     <div class="studio-layout">
-      <aside class="wizard-rail" aria-label="Tahapan pembuatan kado">
+      <aside class="wizard-rail" aria-label="Tahapan pembuatan kado" data-i18n-aria-label="ui.gift.creation.steps">
         <div class="rail-heading">
           <p>PROJECT</p>
           <strong id="project-label">birthday-gift</strong>
         </div>
         <ol id="step-list">
-          <li class="is-active" data-step-target="1"><button type="button"><span>01</span><b>Identitas</b><small>Siapa yang berulang tahun?</small></button></li>
-          <li data-step-target="2"><button type="button"><span>02</span><b>Warm Wishes</b><small>Ucapan singkatmu</small></button></li>
-          <li data-step-target="3"><button type="button"><span>03</span><b>Galeri Foto</b><small>Momen dalam polaroid</small></button></li>
-          <li data-step-target="4"><button type="button"><span>04</span><b>Musik</b><small>Soundtrack hari ini</small></button></li>
-          <li data-step-target="5"><button type="button"><span>05</span><b>Surat</b><small>Pesan paling personal</small></button></li>
-          <li data-step-target="6"><button type="button"><span>06</span><b>Wish Inbox</b><small>Harapan dari penerima</small></button></li>
-          <li data-step-target="7"><button type="button"><span>07</span><b>Preview</b><small>Periksa dan publish</small></button></li>
+          <li class="is-active" data-step-target="1"><button type="button"><span>01</span><b data-i18n="ui.identity">Identitas</b><small data-i18n="ui.who.is.celebrating">Siapa yang berulang tahun?</small></button></li>
+          <li data-step-target="2"><button type="button"><span>02</span><b data-i18n="gift.warm">Warm Wishes</b><small data-i18n="ui.your.birthday.wishes">Ucapan singkatmu</small></button></li>
+          <li data-step-target="3"><button type="button"><span>03</span><b data-i18n="ui.photo.gallery">Galeri Foto</b><small data-i18n="ui.polaroid.moments">Momen dalam polaroid</small></button></li>
+          <li data-step-target="4"><button type="button"><span>04</span><b data-i18n="ui.music">Musik</b><small data-i18n="ui.today.s.soundtrack">Soundtrack hari ini</small></button></li>
+          <li data-step-target="5"><button type="button"><span>05</span><b data-i18n="ui.letter">Surat</b><small data-i18n="ui.your.personal.message">Pesan paling personal</small></button></li>
+          <li data-step-target="6"><button type="button"><span>06</span><b>Wish Inbox</b><small data-i18n="ui.wishes.from.the.recipient">Harapan dari penerima</small></button></li>
+          <li data-step-target="7"><button type="button"><span>07</span><b data-i18n="common.preview">Preview</b><small data-i18n="ui.review.and.publish">Periksa dan publish</small></button></li>
         </ol>
       </aside>
 
       <section class="wizard-panel">
         <div class="mobile-progress">
-          <span id="mobile-step-label">Langkah 1 dari 7</span>
+          <span id="mobile-step-label" data-i18n="ui.step.1.of.7">Langkah 1 dari 7</span>
           <div><i id="mobile-progress-bar"></i></div>
         </div>
 
         <form id="studio-form" novalidate>
           <section class="wizard-step is-active" data-step="1" aria-labelledby="step-1-title">
             <div class="step-heading">
-              <p class="kicker">LANGKAH 01</p>
-              <h1 id="step-1-title">Mulai dari orang spesialnya</h1>
-              <p>Pilih suasana kado, lalu isi identitas dasar yang akan muncul di seluruh halaman.</p>
+              <p class="kicker" data-i18n="ui.step.01">LANGKAH 01</p>
+              <h1 id="step-1-title" data-i18n="ui.start.with.someone.special">Mulai dari orang spesialnya</h1>
+              <p data-i18n="ui.choose.a.theme.then.add.the">Pilih suasana kado, lalu isi identitas dasar yang akan muncul di seluruh halaman.</p>
             </div>
             <fieldset class="theme-picker">
-              <legend>Pilih tema kado</legend>
+              <legend data-i18n="ui.choose.a.gift.theme">Pilih tema kado</legend>
               <div class="theme-grid">
                 <label class="theme-card" data-theme-card="snoopy">
                   <input type="radio" name="themeId" value="snoopy" checked>
                   <span class="theme-card__preview theme-card__preview--snoopy">
-                    <img src="/assets/gifs/cozy.webp" alt="Preview tema Snoopy">
+                    <img src="/assets/gifs/cozy.webp" alt="Preview tema Snoopy" data-i18n-alt="ui.snoopy.theme.preview">
                   </span>
-                  <span class="theme-card__copy"><b>Snoopy</b><small>Comic scrapbook yang cerah dan playful.</small></span>
-                  <span class="theme-swatches" aria-label="Palet tema Snoopy"><i style="--swatch:#e94238"></i><i style="--swatch:#f8d44c"></i><i style="--swatch:#7db7df"></i><i style="--swatch:#fff8df"></i></span>
+                  <span class="theme-card__copy"><b>Snoopy</b><small data-i18n="ui.a.bright.and.playful.comic.scrapbook">Comic scrapbook yang cerah dan playful.</small></span>
+                  <span class="theme-swatches" aria-label="Palet tema Snoopy" data-i18n-aria-label="ui.snoopy.theme.palette"><i style="--swatch:#e94238"></i><i style="--swatch:#f8d44c"></i><i style="--swatch:#7db7df"></i><i style="--swatch:#fff8df"></i></span>
                   <span class="theme-check" aria-hidden="true">✓</span>
                 </label>
                 <label class="theme-card" data-theme-card="dubu-duu">
                   <input type="radio" name="themeId" value="dubu-duu">
-                  <span class="theme-card__preview theme-card__preview--dubu"><img src="/assets/themes/dubu-duu/welcome.webp" alt="Preview tema Dubu dan Dudu"></span>
-                  <span class="theme-card__copy"><b>Dubu &amp; Dudu</b><small>Warm pastel yang lembut dan cozy.</small></span>
-                  <span class="theme-swatches" aria-label="Palet tema Dubu dan Dudu"><i style="--swatch:#e8897d"></i><i style="--swatch:#f4d782"></i><i style="--swatch:#b9d8e6"></i><i style="--swatch:#fff4e7"></i></span>
+                  <span class="theme-card__preview theme-card__preview--dubu"><img src="/assets/themes/dubu-duu/welcome.webp" alt="Preview tema Dubu dan Dudu" data-i18n-alt="ui.dubu.and.dudu.theme.preview"></span>
+                  <span class="theme-card__copy"><b>Dubu &amp; Dudu</b><small data-i18n="ui.soft.warm.and.cozy.pastels">Warm pastel yang lembut dan cozy.</small></span>
+                  <span class="theme-swatches" aria-label="Palet tema Dubu dan Dudu" data-i18n-aria-label="ui.dubu.and.dudu.theme.palette"><i style="--swatch:#e8897d"></i><i style="--swatch:#f4d782"></i><i style="--swatch:#b9d8e6"></i><i style="--swatch:#fff4e7"></i></span>
                   <span class="theme-check" aria-hidden="true">✓</span>
                 </label>
                 <label class="theme-card" data-theme-card="nailong">
                   <input type="radio" name="themeId" value="nailong">
-                  <span class="theme-card__preview theme-card__preview--nailong"><img src="/assets/themes/nailong/nailong.gif" alt="Preview tema Nailong"></span>
-                  <span class="theme-card__copy"><b>Nailong</b><small>Dragon riang yang playful dan cerah.</small></span>
-                  <span class="theme-swatches" aria-label="Palet tema Nailong"><i style="--swatch:#f5a623"></i><i style="--swatch:#fad84a"></i><i style="--swatch:#7dd6c8"></i><i style="--swatch:#fffde8"></i></span>
+                  <span class="theme-card__preview theme-card__preview--nailong"><img src="/assets/themes/nailong/nailong.gif" alt="Preview tema Nailong" data-i18n-alt="ui.nailong.theme.preview"></span>
+                  <span class="theme-card__copy"><b>Nailong</b><small data-i18n="ui.a.cheerful.and.playful.dragon">Dragon riang yang playful dan cerah.</small></span>
+                  <span class="theme-swatches" aria-label="Palet tema Nailong" data-i18n-aria-label="ui.nailong.theme.palette"><i style="--swatch:#f5a623"></i><i style="--swatch:#fad84a"></i><i style="--swatch:#7dd6c8"></i><i style="--swatch:#fffde8"></i></span>
                   <span class="theme-check" aria-hidden="true">✓</span>
                 </label>
               </div>
-              <p>Semua isi kadomu tetap sama saat tema diganti. Hanya karakter dan palet warnanya yang berubah.</p>
+              <p data-i18n="ui.changing.the.theme.keeps.all.your">Semua isi kadomu tetap sama saat tema diganti. Hanya karakter dan palet warnanya yang berubah.</p>
             </fieldset>
             <div class="paper-form two-columns">
               <label class="field">
-                <span>Nama penerima</span>
-                <input id="recipient" name="recipient" maxlength="80" autocomplete="off" placeholder="Nama lengkap penerima" required>
+                <span data-i18n="ui.recipient.name">Nama penerima</span>
+                <input id="recipient" name="recipient" maxlength="80" autocomplete="off" placeholder="Nama lengkap penerima" data-i18n-placeholder="ui.recipient.s.full.name" required>
                 <small class="field-error" data-error-for="recipient"></small>
               </label>
               <label class="field">
-                <span>Nama pengirim</span>
-                <input id="sender" name="sender" maxlength="80" autocomplete="off" placeholder="Contoh: Nama pengirim" required>
+                <span data-i18n="ui.sender.name">Nama pengirim</span>
+                <input id="sender" name="sender" maxlength="80" autocomplete="off" placeholder="Contoh: Nama pengirim" data-i18n-placeholder="ui.example.sender.name" required>
                 <small class="field-error" data-error-for="sender"></small>
               </label>
               <label class="field">
-                <span>Tanggal ulang tahun</span>
+                <span data-i18n="ui.birthday.date">Tanggal ulang tahun</span>
                 <div class="date-input-shell"><input id="birthday-date-input" name="birthdayDate" type="date" required></div>
                 <small class="field-error" data-error-for="birthdayDate"></small>
               </label>
               <label class="field field--wide">
-                <span>Kalimat kecil di halaman utama</span>
-                <input id="subtitle" name="subtitle" maxlength="120" placeholder="Empat kejutan kecil yang dibuat khusus untukmu.">
+                <span data-i18n="ui.a.short.line.on.the.home">Kalimat kecil di halaman utama</span>
+                <input id="subtitle" name="subtitle" maxlength="120" placeholder="Empat kejutan kecil yang dibuat khusus untukmu." data-i18n-placeholder="ui.four.little.surprises.made.especially.for">
               </label>
             </div>
           </section>
 
           <section class="wizard-step" data-step="2" aria-labelledby="step-2-title">
             <div class="step-heading">
-              <p class="kicker">LANGKAH 02</p>
-              <h1 id="step-2-title">Beri satu pelukan lewat kata</h1>
-              <p>Pesan ini tampil sebagai kejutan pertama. Singkat, hangat, dan langsung terasa personal.</p>
+              <p class="kicker" data-i18n="ui.step.02">LANGKAH 02</p>
+              <h1 id="step-2-title" data-i18n="ui.send.a.hug.through.words">Beri satu pelukan lewat kata</h1>
+              <p data-i18n="ui.this.is.the.first.surprise.a">Pesan ini tampil sebagai kejutan pertama. Singkat, hangat, dan langsung terasa personal.</p>
             </div>
-            <div class="wish-presets" aria-label="Preset Warm Wishes">
-              <button type="button" data-warm-preset="simple"><b>Singkat dan manis</b><span>Ucapan ringan untuk hari spesial.</span></button>
-              <button type="button" data-warm-preset="heartfelt"><b>Hangat dan tulus</b><span>Doa yang lebih personal dan penuh perhatian.</span></button>
-              <button type="button" data-warm-preset="cheerful"><b>Ceria dan optimis</b><span>Pesan penuh semangat untuk tahun yang baru.</span></button>
+            <div class="wish-presets" aria-label="Preset Warm Wishes" data-i18n-aria-label="ui.birthday.wish.presets">
+              <button type="button" data-warm-preset="simple"><b data-i18n="ui.short.and.sweet">Singkat dan manis</b><span data-i18n="ui.a.simple.wish.for.a.special">Ucapan ringan untuk hari spesial.</span></button>
+              <button type="button" data-warm-preset="heartfelt"><b data-i18n="ui.warm.and.heartfelt">Hangat dan tulus</b><span data-i18n="ui.a.thoughtful.and.personal.blessing">Doa yang lebih personal dan penuh perhatian.</span></button>
+              <button type="button" data-warm-preset="cheerful"><b data-i18n="ui.cheerful.and.optimistic">Ceria dan optimis</b><span data-i18n="ui.an.uplifting.message.for.the.year">Pesan penuh semangat untuk tahun yang baru.</span></button>
             </div>
             <div class="paper-form">
               <label class="field">
-                <span>Warm Wishes</span>
-                <textarea id="warm-message" maxlength="650" rows="8" placeholder="Tuliskan doa dan ucapan singkatmu..." required></textarea>
+                <span data-i18n="gift.warm">Warm Wishes</span>
+                <textarea id="warm-message" maxlength="650" rows="8" placeholder="Tuliskan doa dan ucapan singkatmu..." data-i18n-placeholder="ui.write.your.birthday.wishes" required></textarea>
                 <small class="counter"><b id="warm-count">0</b>/650</small>
                 <small class="field-error" data-error-for="warmWish"></small>
               </label>
               <label class="field">
-                <span>Tanda tangan pendek</span>
-                <input id="warm-signature" maxlength="80" placeholder="Contoh: dari seseorang yang menyayangimu">
+                <span data-i18n="ui.short.signature">Tanda tangan pendek</span>
+                <input id="warm-signature" maxlength="80" placeholder="Contoh: dari seseorang yang menyayangimu" data-i18n-placeholder="ui.example.from.someone.who.loves.you">
               </label>
             </div>
           </section>
@@ -146,21 +157,21 @@
           <section class="wizard-step" data-step="3" aria-labelledby="step-3-title">
             <div class="step-heading step-heading--with-action">
               <div>
-                <p class="kicker">LANGKAH 03</p>
-                <h1 id="step-3-title">Susun galeri polaroid</h1>
-                <p>Tambahkan 1 sampai 15 foto atau video. Video maksimal 20 MB dan diputar otomatis tanpa suara.</p>
+                <p class="kicker" data-i18n="ui.step.03">LANGKAH 03</p>
+                <h1 id="step-3-title" data-i18n="ui.arrange.your.polaroid.gallery">Susun galeri polaroid</h1>
+                <p data-i18n="ui.add.1.to.15.photos.or">Tambahkan 1 sampai 15 foto atau video. Video maksimal 20 MB dan diputar otomatis tanpa suara.</p>
               </div>
-              <button class="small-button" id="add-photo" type="button">Tambah media</button>
+              <button class="small-button" id="add-photo" type="button" data-i18n="ui.add.media">Tambah media</button>
             </div>
             <div class="paper-form two-columns gallery-room-form">
               <label class="field">
-                <span>Nama gallery room</span>
-                <input id="gallery-room-title" maxlength="80" placeholder="Contoh: My Portraits" required>
+                <span data-i18n="ui.gallery.room.name">Nama gallery room</span>
+                <input id="gallery-room-title" maxlength="80" placeholder="Contoh: My Portraits" data-i18n-placeholder="ui.example.my.portraits" required>
                 <small class="field-error" data-error-for="galleryRoomTitle"></small>
               </label>
               <label class="field">
-                <span>Deskripsi gallery room</span>
-                <input id="gallery-room-subtitle" maxlength="160" placeholder="Contoh: Beberapa foto favorit yang ingin kusimpan.">
+                <span data-i18n="ui.gallery.room.description">Deskripsi gallery room</span>
+                <input id="gallery-room-subtitle" maxlength="160" placeholder="Contoh: Beberapa foto favorit yang ingin kusimpan." data-i18n-placeholder="ui.example.a.few.favorite.photos.to">
               </label>
             </div>
             <div class="gallery-editor" id="gallery-editor"></div>
@@ -169,45 +180,45 @@
 
           <section class="wizard-step" data-step="4" aria-labelledby="step-4-title">
             <div class="step-heading">
-              <p class="kicker">LANGKAH 04</p>
-              <h1 id="step-4-title">Pilih soundtrack-nya</h1>
-              <p>Gunakan lagu dari katalog atau unggah MP3 milikmu sendiri.</p>
+              <p class="kicker" data-i18n="ui.step.04">LANGKAH 04</p>
+              <h1 id="step-4-title" data-i18n="ui.choose.the.soundtrack">Pilih soundtrack-nya</h1>
+              <p data-i18n="ui.choose.from.the.catalog.or.upload">Gunakan lagu dari katalog atau unggah MP3 milikmu sendiri.</p>
             </div>
-            <div class="source-tabs" role="tablist" aria-label="Sumber musik">
-              <button class="is-active" id="catalog-tab" type="button" data-music-source="catalog">Pilih dari katalog</button>
+            <div class="source-tabs" role="tablist" aria-label="Sumber musik" data-i18n-aria-label="ui.music.source">
+              <button class="is-active" id="catalog-tab" type="button" data-music-source="catalog" data-i18n="ui.choose.from.catalog">Pilih dari katalog</button>
               <button id="upload-tab" type="button" data-music-source="upload">Upload MP3</button>
             </div>
             <div class="paper-form music-source" data-source-panel="catalog">
               <label class="field music-search-field">
-                <span>Cari lagu atau artis</span>
-                <input id="music-search" type="search" autocomplete="off" placeholder="Contoh: Nadin Amizah">
+                <span data-i18n="ui.search.songs.or.artists">Cari lagu atau artis</span>
+                <input id="music-search" type="search" autocomplete="off" placeholder="Contoh: Nadin Amizah" data-i18n-placeholder="ui.example.nadin.amizah">
               </label>
-              <p class="catalog-note" id="catalog-note">Katalog dibaca dari <code>assets/data/music.json</code>.</p>
-              <div class="music-catalog-grid" id="music-catalog-grid" role="listbox" aria-label="Katalog musik"></div>
+              <p class="catalog-note" id="catalog-note"><span data-i18n="ui.catalog.loaded.from">Katalog dibaca dari</span> <code>assets/data/music.json</code>.</p>
+              <div class="music-catalog-grid" id="music-catalog-grid" role="listbox" aria-label="Katalog musik" data-i18n-aria-label="ui.music.catalog"></div>
             </div>
             <div class="paper-form music-source" data-source-panel="upload" hidden>
               <label class="upload-drop" for="music-file">
                 <input id="music-file" type="file" accept="audio/mpeg,.mp3" hidden>
-                <b>Pilih file MP3</b>
-                <span>Maksimal 25 MB</span>
+                <b data-i18n="ui.choose.an.mp3.file">Pilih file MP3</b>
+                <span data-i18n="ui.up.to.25.mb">Maksimal 25 MB</span>
               </label>
               <p class="upload-status" id="music-upload-status"></p>
             </div>
             <div class="playlist-panel">
-              <div class="playlist-heading"><div><b>Playlist kado</b><span>Pilih maksimal tiga lagu.</span></div><strong id="playlist-count">0/3</strong></div>
+              <div class="playlist-heading"><div><b data-i18n="ui.gift.playlist">Playlist kado</b><span data-i18n="ui.choose.up.to.three.songs">Pilih maksimal tiga lagu.</span></div><strong id="playlist-count">0/3</strong></div>
               <div class="studio-playlist" id="studio-playlist"></div>
             </div>
             <div class="paper-form two-columns compact-form">
-              <label class="field"><span>Judul lagu aktif</span><input id="music-title" maxlength="100" placeholder="Pilih atau upload lagu dahulu"><small class="field-error" data-error-for="musicTitle"></small></label>
-              <label class="field"><span>Artis lagu aktif</span><input id="music-artist" maxlength="100" placeholder="Nama artis"></label>
+              <label class="field"><span data-i18n="ui.selected.song.title">Judul lagu aktif</span><input id="music-title" maxlength="100" placeholder="Pilih atau upload lagu dahulu" data-i18n-placeholder="ui.choose.or.upload.a.song.first"><small class="field-error" data-error-for="musicTitle"></small></label>
+              <label class="field"><span data-i18n="ui.selected.song.artist">Artis lagu aktif</span><input id="music-artist" maxlength="100" placeholder="Nama artis" data-i18n-placeholder="ui.artist.name"></label>
               <div class="mini-player field--wide">
-                <div class="studio-cover"><img id="studio-track-cover" alt="Cover lagu" hidden><span id="studio-cover-placeholder">MUSIC</span></div>
-                <button id="studio-audio-toggle" type="button" aria-label="Putar preview"><span class="media-icon" aria-hidden="true"></span></button>
-                <div class="studio-track-copy"><strong id="studio-track-title">Belum ada lagu</strong><small id="studio-track-artist">Pilih lagu untuk mendengarkan preview</small></div>
+                <div class="studio-cover"><img id="studio-track-cover" alt="Cover lagu" data-i18n-alt="ui.song.cover" hidden><span id="studio-cover-placeholder">MUSIC</span></div>
+                <button id="studio-audio-toggle" type="button" aria-label="Putar preview" data-i18n-aria-label="ui.play.preview"><span class="media-icon" aria-hidden="true"></span></button>
+                <div class="studio-track-copy"><strong id="studio-track-title" data-i18n="ui.no.song.yet">Belum ada lagu</strong><small id="studio-track-artist" data-i18n="ui.choose.a.song.to.preview">Pilih lagu untuk mendengarkan preview</small></div>
                 <audio id="studio-audio" preload="metadata"></audio>
                 <div class="studio-audio-progress">
                   <span id="studio-current-time">0:00</span>
-                  <input id="studio-seek" type="range" min="0" max="100" value="0" aria-label="Posisi preview lagu">
+                  <input id="studio-seek" type="range" min="0" max="100" value="0" aria-label="Posisi preview lagu" data-i18n-aria-label="ui.song.preview.position">
                   <span id="studio-duration">0:00</span>
                 </div>
               </div>
@@ -217,82 +228,82 @@
 
           <section class="wizard-step" data-step="5" aria-labelledby="step-5-title">
             <div class="step-heading">
-              <p class="kicker">LANGKAH 05</p>
-              <h1 id="step-5-title">Tulis surat paling personal</h1>
-              <p>Pisahkan setiap paragraf dengan satu baris kosong. Isi surat tidak akan diubah otomatis.</p>
+              <p class="kicker" data-i18n="ui.step.05">LANGKAH 05</p>
+              <h1 id="step-5-title" data-i18n="ui.write.a.personal.letter">Tulis surat paling personal</h1>
+              <p data-i18n="ui.separate.paragraphs.with.a.blank.line">Pisahkan setiap paragraf dengan satu baris kosong. Isi surat tidak akan diubah otomatis.</p>
             </div>
-            <div class="wish-presets" aria-label="Preset surat">
-              <button type="button" data-letter-preset="warm"><b>Hangat dan sederhana</b><span>Surat tulus yang cocok untuk siapa saja.</span></button>
-              <button type="button" data-letter-preset="prayer"><b>Penuh doa baik</b><span>Harapan baik untuk perjalanan tahun berikutnya.</span></button>
-              <button type="button" data-letter-preset="cheerful"><b>Ceria dan suportif</b><span>Pesan ringan dengan semangat positif.</span></button>
+            <div class="wish-presets" aria-label="Preset surat" data-i18n-aria-label="ui.letter.presets">
+              <button type="button" data-letter-preset="warm"><b data-i18n="ui.warm.and.simple">Hangat dan sederhana</b><span data-i18n="ui.a.heartfelt.letter.for.anyone.special">Surat tulus yang cocok untuk siapa saja.</span></button>
+              <button type="button" data-letter-preset="prayer"><b data-i18n="ui.full.of.good.wishes">Penuh doa baik</b><span data-i18n="ui.good.wishes.for.the.year.ahead">Harapan baik untuk perjalanan tahun berikutnya.</span></button>
+              <button type="button" data-letter-preset="cheerful"><b data-i18n="ui.cheerful.and.supportive">Ceria dan suportif</b><span data-i18n="ui.a.lighthearted.and.positive.message">Pesan ringan dengan semangat positif.</span></button>
             </div>
             <div class="letter-editor">
-              <label class="field"><span>Greeting</span><input id="letter-greeting" maxlength="120" placeholder="Untuk kamu yang sedang berulang tahun," required><small class="field-error" data-error-for="greeting"></small></label>
-              <label class="field"><span>Isi surat</span><textarea id="letter-body" rows="14" maxlength="8000" placeholder="Tulis paragraf pertama...&#10;&#10;Lanjutkan paragraf berikutnya..." required></textarea><small class="counter"><b id="letter-count">0</b>/8000</small><small class="field-error" data-error-for="letter"></small></label>
-              <label class="field"><span>Signoff</span><textarea id="letter-signoff" rows="3" maxlength="220" placeholder="Dengan penuh kasih,&#10;Nama pengirim" required></textarea><small class="field-error" data-error-for="signoff"></small></label>
+              <label class="field"><span data-i18n="common.greeting">Greeting</span><input id="letter-greeting" maxlength="120" placeholder="Untuk kamu yang sedang berulang tahun," data-i18n-placeholder="ui.to.you.on.your.birthday" required><small class="field-error" data-error-for="greeting"></small></label>
+              <label class="field"><span data-i18n="ui.letter.body">Isi surat</span><textarea id="letter-body" rows="14" maxlength="8000" placeholder="Tulis paragraf pertama...&#10;&#10;Lanjutkan paragraf berikutnya..." data-i18n-placeholder="ui.write.the.first.paragraph.10.10" required></textarea><small class="counter"><b id="letter-count">0</b>/8000</small><small class="field-error" data-error-for="letter"></small></label>
+              <label class="field"><span data-i18n="common.signoff">Signoff</span><textarea id="letter-signoff" rows="3" maxlength="220" placeholder="Dengan penuh kasih,&#10;Nama pengirim" data-i18n-placeholder="ui.with.love.10.sender.name" required></textarea><small class="field-error" data-error-for="signoff"></small></label>
             </div>
           </section>
 
           <section class="wizard-step" data-step="6" aria-labelledby="step-6-title">
             <div class="step-heading step-heading--with-action">
               <div>
-                <p class="kicker">LANGKAH 06</p>
+                <p class="kicker" data-i18n="ui.step.06">LANGKAH 06</p>
                 <h1 id="step-6-title">Wish Inbox</h1>
-                <p>Harapan yang dikirim penerima akan muncul di sini. Inbox tidak pernah ditampilkan di halaman gift publik.</p>
+                <p data-i18n="ui.wishes.sent.by.the.recipient.appear">Harapan yang dikirim penerima akan muncul di sini. Inbox tidak pernah ditampilkan di halaman gift publik.</p>
               </div>
               <div class="wish-heading-actions">
-                <button class="small-button" id="refresh-wishes" type="button">Refresh</button>
-                <button class="small-button small-button--danger" id="clear-all-wishes" type="button" disabled>Hapus Semua</button>
+                <button class="small-button" id="refresh-wishes" type="button" data-i18n="common.refresh">Refresh</button>
+                <button class="small-button small-button--danger" id="clear-all-wishes" type="button" disabled data-i18n="ui.delete.all">Hapus Semua</button>
               </div>
             </div>
             <label class="toggle-card">
               <input id="wish-enabled" type="checkbox" checked>
-              <span><b>Aktifkan halaman Make a Wish</b><small>Penerima dapat mengirim harapan sebelum membuka kadonya.</small></span>
+              <span><b data-i18n="ui.enable.the.make.a.wish.page">Aktifkan halaman Make a Wish</b><small data-i18n="ui.the.recipient.can.send.a.wish">Penerima dapat mengirim harapan sebelum membuka kadonya.</small></span>
             </label>
             <div class="wish-inbox" id="wish-inbox">
-              <div class="empty-inbox" id="empty-inbox"><strong>Belum ada wish</strong><p>Nanti pesan pertama akan muncul seperti secarik catatan kecil di sini.</p></div>
+              <div class="empty-inbox" id="empty-inbox"><strong data-i18n="ui.no.wishes.yet">Belum ada wish</strong><p data-i18n="ui.the.first.wish.will.appear.here">Nanti pesan pertama akan muncul seperti secarik catatan kecil di sini.</p></div>
             </div>
           </section>
 
           <section class="wizard-step wizard-step--preview" data-step="7" aria-labelledby="step-7-title">
             <div class="step-heading">
-              <p class="kicker">LANGKAH 07</p>
-              <h1 id="step-7-title">Periksa lalu kirim ke dunia</h1>
-              <p>Preview memakai renderer yang sama dengan halaman gift publik.</p>
+              <p class="kicker" data-i18n="ui.step.07">LANGKAH 07</p>
+              <h1 id="step-7-title" data-i18n="ui.review.and.share.your.gift">Periksa lalu kirim ke dunia</h1>
+              <p data-i18n="ui.the.preview.shows.how.the.public">Preview memakai renderer yang sama dengan halaman gift publik.</p>
             </div>
             <div class="preview-layout">
               <div class="device-preview">
-                <div class="device-bar"><i></i><span>LIVE PREVIEW</span><button id="refresh-preview" type="button">Refresh</button></div>
-                <iframe id="gift-preview" title="Live preview halaman kado"></iframe>
+                <div class="device-bar"><i></i><span>LIVE PREVIEW</span><button id="refresh-preview" type="button" data-i18n="common.refresh">Refresh</button></div>
+                <iframe id="gift-preview" title="Live preview halaman kado" data-i18n-title="ui.live.gift.page.preview"></iframe>
               </div>
               <aside class="publish-card">
-                <p class="publish-status" id="publish-status">DRAFT</p>
-                <h2>Kadomu siap?</h2>
-                <p>Publish akan membuat link gift dapat dibuka. Kamu tetap bisa mengeditnya lewat magic link ini.</p>
+                <p class="publish-status" id="publish-status" data-i18n="status.draft">DRAFT</p>
+                <h2 data-i18n="ui.is.your.gift.ready">Kadomu siap?</h2>
+                <p data-i18n="ui.publish.to.make.your.gift.link">Publish akan membuat link gift dapat dibuka. Kamu tetap bisa mengeditnya lewat magic link ini.</p>
                 <div class="backend-theme-warning" id="backend-theme-warning" role="alert" hidden>
-                  Worker belum mendukung tema Dubu &amp; Dudu. Deploy Worker schema v3 dahulu, lalu refresh Studio.
+                  <span data-i18n="ui.the.worker.does.not.support.this">Worker belum mendukung tema Dubu &amp; Dudu. Deploy Worker schema v3 dahulu, lalu refresh Studio.</span>
                 </div>
                 <div class="publish-errors" id="publish-errors" hidden></div>
-                <button class="comic-button comic-button--red" id="publish-button" type="button">Publish kado</button>
+                <button class="comic-button comic-button--red" id="publish-button" type="button" data-i18n="ui.publish.gift">Publish kado</button>
                 <div class="published-result" id="published-result" hidden>
                   <p class="publish-sync-note" id="publish-sync-note"></p>
-                  <label>Link gift</label>
-                  <div class="copy-row"><input id="gift-url" readonly><button id="copy-gift-url" type="button">Copy</button></div>
+                  <label data-i18n="qr.link">Link gift</label>
+                  <div class="copy-row"><input id="gift-url" readonly><button id="copy-gift-url" type="button" data-i18n="common.copy">Copy</button></div>
                   <div class="qr-palette-picker">
-                    <b>Pilih warna QR</b>
-                    <div role="group" aria-label="Palet warna QR">
+                    <b data-i18n="qr.color">Pilih warna QR</b>
+                    <div role="group" aria-label="Palet warna QR" data-i18n-aria-label="qr.palette">
                       <button class="is-active" type="button" data-qr-palette="berry"><i></i><span>Berry</span></button>
                       <button type="button" data-qr-palette="comic"><i></i><span>Comic</span></button>
                       <button type="button" data-qr-palette="midnight"><i></i><span>Midnight</span></button>
                       <button type="button" data-qr-palette="lavender"><i></i><span>Lavender</span></button>
-                      <button type="button" data-qr-palette="yellow" id="qr-palette-yellow" hidden><i></i><span>Kuning</span></button>
+                      <button type="button" data-qr-palette="yellow" id="qr-palette-yellow" hidden><i></i><span data-i18n="qr.yellow">Kuning</span></button>
                     </div>
                   </div>
-                  <div class="qr-card"><div id="qr-code" aria-label="Preview kartu QR birthday gift"></div></div>
-                  <button class="comic-button comic-button--yellow" id="download-qr" type="button">Download Kartu QR</button>
+                  <div class="qr-card"><div id="qr-code" aria-label="Preview kartu QR birthday gift" data-i18n-aria-label="qr.preview"></div></div>
+                  <button class="comic-button comic-button--yellow" id="download-qr" type="button" data-i18n="qr.download">Download Kartu QR</button>
 
                   <a class="comic-button comic-button--white" id="open-public-gift" target="_blank" rel="noreferrer">
-                    <span>Buka Link di Tab Baru</span>
+                    <span data-i18n="qr.open">Buka Link di Tab Baru</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px;">
                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                       <polyline points="15 3 21 3 21 9" />
@@ -304,14 +315,14 @@
                   <div class="unbox-confirm-card" id="section-unbox-confirm">
                     <div class="unbox-confirm-head">
                       <span class="unbox-badge">📦</span>
-                      <strong>Khusus Pembeli Paket Gift Box Fisik:</strong>
+                      <strong data-i18n="ui.for.physical.gift.box.customers">Khusus Pembeli Paket Gift Box Fisik:</strong>
                     </div>
-                    <p>Sudah selesai mengedit kado? Beritahu admin atelier lewat WhatsApp agar hampers fisikmu segera dirakit dan dikirimkan.</p>
+                    <p data-i18n="ui.finished.editing.let.our.team.know">Sudah selesai mengedit kado? Beritahu admin atelier lewat WhatsApp agar hampers fisikmu segera dirakit dan dikirimkan.</p>
                     <a class="comic-button comic-button--whatsapp" id="btn-unbox-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
                       <svg class="wa-icon" fill="currentColor" viewBox="0 0 24 24" width="16" height="16">
                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                       </svg>
-                      <span>Beritahu Admin Lewat WhatsApp</span>
+                      <span data-i18n="ui.notify.admin.on.whatsapp">Beritahu Admin Lewat WhatsApp</span>
                     </a>
                   </div>
                 </div>
@@ -319,15 +330,15 @@
             </div>
           </section>
 
-          <button class="gallery-add-fab" id="add-photo-floating" type="button" aria-label="Tambah foto atau video" hidden>
+          <button class="gallery-add-fab" id="add-photo-floating" type="button" aria-label="Tambah foto atau video" data-i18n-aria-label="ui.add.a.photo.or.video" hidden>
             <span class="gallery-add-fab__icon" aria-hidden="true"></span>
-            <span>Tambah media</span>
+            <span data-i18n="ui.add.media">Tambah media</span>
           </button>
 
           <footer class="wizard-actions">
-            <button class="nav-button" id="previous-step" type="button" hidden>Kembali</button>
-            <span id="step-hint">Semua perubahan disimpan otomatis.</span>
-            <button class="nav-button nav-button--next" id="next-step" type="button">Lanjut</button>
+            <button class="nav-button" id="previous-step" type="button" hidden data-i18n="ui.back">Kembali</button>
+            <span id="step-hint" data-i18n="ui.all.changes.are.saved.automatically">Semua perubahan disimpan otomatis.</span>
+            <button class="nav-button nav-button--next" id="next-step" type="button" data-i18n="ui.next">Lanjut</button>
           </footer>
         </form>
       </section>
@@ -337,15 +348,15 @@
   <dialog class="media-delete-dialog" id="delete-media-dialog" aria-labelledby="delete-media-title" aria-describedby="delete-media-description">
     <div class="media-delete-card">
       <div class="dialog-tape" aria-hidden="true"></div>
-      <button class="dialog-close" id="close-delete-media" type="button" aria-label="Tutup dialog">×</button>
+      <button class="dialog-close" id="close-delete-media" type="button" aria-label="Tutup dialog" data-i18n-aria-label="ui.close.dialog">×</button>
       <span class="delete-sticker" aria-hidden="true">×</span>
       <p class="kicker">DOUBLE CHECK</p>
-      <h2 id="delete-media-title">Hapus media ini?</h2>
-      <p id="delete-media-description">Media yang dihapus harus diunggah ulang jika ingin digunakan kembali.</p>
+      <h2 id="delete-media-title" data-i18n="ui.delete.this.media">Hapus media ini?</h2>
+      <p id="delete-media-description" data-i18n="dialog.mediaDescription">Media yang dihapus harus diunggah ulang jika ingin digunakan kembali.</p>
       <strong class="delete-media-name" id="delete-media-name">Media</strong>
       <div class="media-delete-actions">
-        <button class="nav-button" id="cancel-delete-media" type="button">Batal, simpan</button>
-        <button class="nav-button delete-confirm-button" id="confirm-delete-media" type="button">Ya, hapus media</button>
+        <button class="nav-button" id="cancel-delete-media" type="button" data-i18n="dialog.cancel">Batal, simpan</button>
+        <button class="nav-button delete-confirm-button" id="confirm-delete-media" type="button" data-i18n="dialog.deleteMedia">Ya, hapus media</button>
       </div>
     </div>
   </dialog>
@@ -353,15 +364,15 @@
   <dialog class="media-delete-dialog" id="delete-wish-dialog" aria-labelledby="delete-wish-title" aria-describedby="delete-wish-description">
     <div class="media-delete-card">
       <div class="dialog-tape" aria-hidden="true"></div>
-      <button class="dialog-close" id="close-delete-wish" type="button" aria-label="Tutup dialog">×</button>
+      <button class="dialog-close" id="close-delete-wish" type="button" aria-label="Tutup dialog" data-i18n-aria-label="ui.close.dialog">×</button>
       <span class="delete-sticker" aria-hidden="true">×</span>
       <p class="kicker">DOUBLE CHECK</p>
-      <h2 id="delete-wish-title">Hapus catatan wish ini?</h2>
-      <p id="delete-wish-description">Pesan ucapan ini akan dihapus permanen dari Wish Inbox kadomu.</p>
-      <strong class="delete-media-name" id="delete-wish-preview">Pesan wish</strong>
+      <h2 id="delete-wish-title" data-i18n="dialog.deleteWish">Hapus catatan wish ini?</h2>
+      <p id="delete-wish-description" data-i18n="dialog.wishDescription">Pesan ucapan ini akan dihapus permanen dari Wish Inbox kadomu.</p>
+      <strong class="delete-media-name" id="delete-wish-preview" data-i18n="ui.wish.message">Pesan wish</strong>
       <div class="media-delete-actions">
-        <button class="nav-button" id="cancel-delete-wish" type="button">Batal, simpan</button>
-        <button class="nav-button delete-confirm-button" id="confirm-delete-wish" type="button">Ya, hapus wish</button>
+        <button class="nav-button" id="cancel-delete-wish" type="button" data-i18n="dialog.cancel">Batal, simpan</button>
+        <button class="nav-button delete-confirm-button" id="confirm-delete-wish" type="button" data-i18n="ui.yes.delete.wish">Ya, hapus wish</button>
       </div>
     </div>
   </dialog>
@@ -369,14 +380,14 @@
   <dialog class="media-delete-dialog" id="clear-wishes-dialog" aria-labelledby="clear-wishes-title" aria-describedby="clear-wishes-description">
     <div class="media-delete-card">
       <div class="dialog-tape" aria-hidden="true"></div>
-      <button class="dialog-close" id="close-clear-wishes" type="button" aria-label="Tutup dialog">×</button>
+      <button class="dialog-close" id="close-clear-wishes" type="button" aria-label="Tutup dialog" data-i18n-aria-label="ui.close.dialog">×</button>
       <span class="delete-sticker" aria-hidden="true">×</span>
-      <p class="kicker">HAPUS SEMUA</p>
-      <h2 id="clear-wishes-title">Kosongkan Wish Inbox?</h2>
-      <p id="clear-wishes-description">Semua pesan ucapan di Wish Inbox akan dihapus permanen dan tidak dapat dikembalikan.</p>
+      <p class="kicker" data-i18n="dialog.clear">HAPUS SEMUA</p>
+      <h2 id="clear-wishes-title" data-i18n="dialog.clearTitle">Kosongkan Wish Inbox?</h2>
+      <p id="clear-wishes-description" data-i18n="dialog.clearDescription">Semua pesan ucapan di Wish Inbox akan dihapus permanen dan tidak dapat dikembalikan.</p>
       <div class="media-delete-actions">
-        <button class="nav-button" id="cancel-clear-wishes" type="button">Batal, simpan</button>
-        <button class="nav-button delete-confirm-button" id="confirm-clear-wishes" type="button">Ya, hapus semua</button>
+        <button class="nav-button" id="cancel-clear-wishes" type="button" data-i18n="dialog.cancel">Batal, simpan</button>
+        <button class="nav-button delete-confirm-button" id="confirm-clear-wishes" type="button" data-i18n="ui.yes.delete.all">Ya, hapus semua</button>
       </div>
     </div>
   </dialog>
@@ -384,72 +395,73 @@
   <dialog class="photo-crop-dialog" id="photo-crop-dialog" aria-labelledby="photo-crop-title" aria-describedby="photo-crop-description">
     <section class="photo-crop-card">
       <header class="photo-crop-heading">
-        <div><p class="kicker">ATUR FOTO</p><h2 id="photo-crop-title">Pilih bagian terbaiknya</h2></div>
-        <button class="dialog-close" id="close-photo-crop" type="button" aria-label="Tutup cropper">×</button>
+        <div><p class="kicker" data-i18n="crop.label">ATUR FOTO</p><h2 id="photo-crop-title" data-i18n="crop.title">Pilih bagian terbaiknya</h2></div>
+        <button class="dialog-close" id="close-photo-crop" type="button" aria-label="Tutup cropper" data-i18n-aria-label="crop.close">×</button>
       </header>
-      <p id="photo-crop-description">Area terang berasio 4:3 adalah bagian yang akan tampil di Gallery Room.</p>
-      <div class="cropper-stage" id="cropper-stage"><img id="cropper-source" alt="Foto yang sedang dipotong"></div>
-      <div class="cropper-toolbar" aria-label="Kontrol foto">
-        <button type="button" data-crop-action="rotate-left" aria-label="Putar ke kiri"><span class="rotate-icon rotate-icon--left" aria-hidden="true"></span><small>Putar kiri</small></button>
-        <button type="button" data-crop-action="reset"><span class="reset-icon" aria-hidden="true"></span><small>Reset</small></button>
-        <button type="button" data-crop-action="rotate-right" aria-label="Putar ke kanan"><span class="rotate-icon" aria-hidden="true"></span><small>Putar kanan</small></button>
+      <p id="photo-crop-description" data-i18n="crop.description">Area terang berasio 4:3 adalah bagian yang akan tampil di Gallery Room.</p>
+      <div class="cropper-stage" id="cropper-stage"><img id="cropper-source" alt="Foto yang sedang dipotong" data-i18n-alt="crop.alt"></div>
+      <div class="cropper-toolbar" aria-label="Kontrol foto" data-i18n-aria-label="crop.controls">
+        <button type="button" data-crop-action="rotate-left" aria-label="Putar ke kiri" data-i18n-aria-label="crop.left"><span class="rotate-icon rotate-icon--left" aria-hidden="true"></span><small data-i18n="ui.rotate.left">Putar kiri</small></button>
+        <button type="button" data-crop-action="reset"><span class="reset-icon" aria-hidden="true"></span><small data-i18n="common.reset">Reset</small></button>
+        <button type="button" data-crop-action="rotate-right" aria-label="Putar ke kanan" data-i18n-aria-label="crop.right"><span class="rotate-icon" aria-hidden="true"></span><small data-i18n="ui.rotate.right">Putar kanan</small></button>
       </div>
-      <label class="cropper-zoom"><span>Zoom</span><input id="cropper-zoom" type="range" min="-40" max="100" step="1" value="0" aria-label="Zoom foto"></label>
+      <label class="cropper-zoom"><span>Zoom</span><input id="cropper-zoom" type="range" min="-40" max="100" step="1" value="0" aria-label="Zoom foto" data-i18n-aria-label="ui.photo.zoom"></label>
       <p class="cropper-error" id="cropper-error" role="alert" hidden></p>
       <footer class="cropper-actions">
-        <button class="nav-button" id="cancel-photo-crop" type="button">Batal</button>
-        <button class="nav-button nav-button--next" id="confirm-photo-crop" type="button">Gunakan foto</button>
+        <button class="nav-button" id="cancel-photo-crop" type="button" data-i18n="ui.cancel">Batal</button>
+        <button class="nav-button nav-button--next" id="confirm-photo-crop" type="button" data-i18n="ui.use.photo">Gunakan foto</button>
       </footer>
     </section>
   </dialog>
 
   <template id="gallery-item-template">
     <article class="gallery-item">
-      <button class="remove-photo" type="button" aria-label="Hapus media" title="Hapus media"><span aria-hidden="true">×</span></button>
+      <button class="remove-photo" type="button" aria-label="Hapus media" data-i18n-aria-label="ui.delete.media" title="Hapus media" data-i18n-title="ui.delete.media"><span aria-hidden="true">×</span></button>
       <div class="polaroid-upload">
-        <img alt="Preview foto" hidden>
-        <video muted autoplay loop playsinline hidden aria-label="Preview video"></video>
-        <label><input class="gallery-file" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden><span>Upload foto atau video</span><small>Foto 8 MB, video 20 MB</small></label>
-        <i class="uploading-badge" hidden>Mengunggah...</i>
+        <img alt="Preview foto" data-i18n-alt="ui.photo.preview" hidden>
+        <video muted autoplay loop playsinline hidden aria-label="Preview video" data-i18n-aria-label="ui.video.preview"></video>
+        <label><input class="gallery-file" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden><span data-i18n="ui.upload.a.photo.or.video">Upload foto atau video</span><small data-i18n="ui.photos.8.mb.videos.20.mb">Foto 8 MB, video 20 MB</small></label>
+        <i class="uploading-badge" hidden data-i18n="ui.uploading">Mengunggah...</i>
       </div>
       <div class="gallery-fields">
         <div class="gallery-item-head">
           <div class="gallery-head-left">
             <strong>Media <span class="gallery-number">1</span></strong>
-            <span class="first-photo-badge" hidden>★ Pertama</span>
+            <span class="first-photo-badge" hidden data-i18n="ui.first">★ Pertama</span>
           </div>
-          <div class="gallery-nav-controls" aria-label="Urutan media">
-            <button class="gallery-nav-btn make-first-btn" type="button" title="Jadikan foto paling pertama (Cover)" aria-label="Jadikan foto pertama">
+          <div class="gallery-nav-controls" aria-label="Urutan media" data-i18n-aria-label="ui.media.order">
+            <button class="gallery-nav-btn make-first-btn" type="button" title="Jadikan foto paling pertama (Cover)" data-i18n-title="ui.make.this.the.first.photo.cover" aria-label="Jadikan foto pertama" data-i18n-aria-label="ui.make.this.the.first.photo">
               <span class="star-icon" aria-hidden="true">★</span>
-              <span>Jadikan Utama</span>
+              <span data-i18n="ui.make.first">Jadikan Utama</span>
             </button>
             <div class="gallery-nav-arrows">
-              <button class="gallery-nav-btn move-up-btn" type="button" title="Pindahkan ke atas / sebelumnya" aria-label="Pindahkan ke atas">
+              <button class="gallery-nav-btn move-up-btn" type="button" title="Pindahkan ke atas / sebelumnya" data-i18n-title="ui.move.up.previous" aria-label="Pindahkan ke atas" data-i18n-aria-label="ui.move.up">
                 <span aria-hidden="true">▲</span>
               </button>
-              <button class="gallery-nav-btn move-down-btn" type="button" title="Pindahkan ke bawah / setelahnya" aria-label="Pindahkan ke bawah">
+              <button class="gallery-nav-btn move-down-btn" type="button" title="Pindahkan ke bawah / setelahnya" data-i18n-title="ui.move.down.next" aria-label="Pindahkan ke bawah" data-i18n-aria-label="ui.move.down">
                 <span aria-hidden="true">▼</span>
               </button>
             </div>
           </div>
         </div>
         <p class="photo-upload-error" role="alert" hidden></p>
-        <label class="field"><span>Judul foto</span><input class="gallery-title" maxlength="100" placeholder="Contoh: Senyum favorit"></label>
-        <label class="field"><span>Cerita kecil</span><textarea class="gallery-story" rows="3" maxlength="350" placeholder="Apa yang ingin kamu ceritakan tentang foto ini?"></textarea></label>
+        <label class="field"><span data-i18n="ui.photo.title">Judul foto</span><input class="gallery-title" maxlength="100" placeholder="Contoh: Senyum favorit" data-i18n-placeholder="ui.example.my.favorite.smile"></label>
+        <label class="field"><span data-i18n="ui.a.little.story">Cerita kecil</span><textarea class="gallery-story" rows="3" maxlength="350" placeholder="Apa yang ingin kamu ceritakan tentang foto ini?" data-i18n-placeholder="ui.what.would.you.like.to.say"></textarea></label>
       </div>
     </article>
   </template>
 
-  <script src="/shared/project.js?v=20260820-14"></script>
-  <script src="/runtime-config.js?v=20260820-14"></script>
+  <script src="/shared/i18n.js?v=20260901-2"></script>
+  <script src="/shared/project.js?v=20260901-1"></script>
+  <script src="/runtime-config.js?v=20260901-1"></script>
   <script>
     if (["localhost", "127.0.0.1", "::1"].includes(location.hostname)) {
-      document.write('<script src="/dev/mock-api.js?v=20260820-14"><\/script>');
+      document.write('<script src="/dev/mock-api.js?v=20260901-1"><\/script>');
     }
   </script>
-  <script src="/shared/api.js?v=20260820-14"></script>
+  <script src="/shared/api.js?v=20260901-1"></script>
   <script src="/assets/vendor/cropperjs/cropper.min.js?v=2.1.1"></script>
   <script src="/assets/vendor/qrcodejs/qrcode.min.js?v=1.0.0"></script>
-  <script src="/studio/app.js?v=20260821-09"></script>
+  <script src="/studio/app.js?v=20260901-2"></script>
 </body>
 </html>

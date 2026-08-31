@@ -30,6 +30,7 @@
       const error = new Error(timedOut
         ? "Upload terlalu lama dan dihentikan. Periksa koneksi, Worker, dan binding R2."
         : "Tidak dapat terhubung ke API. Periksa koneksi dan konfigurasi CORS Worker.");
+      error.i18nKey = timedOut ? "error.timeout" : "error.network";
       error.cause = cause;
       throw error;
     } finally {

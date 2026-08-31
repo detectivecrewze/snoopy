@@ -45,7 +45,7 @@
       const published = await getProject(id);
       const savedDraft = localStorage.getItem(studioDraftKey(id));
       const project = root.GiftProject.normalizeProject(savedDraft ? JSON.parse(savedDraft) : published, id);
-      return wait({ project, mock: true });
+      return wait({ project, hasUnpublishedChanges: Boolean(savedDraft), mock: true });
     },
     async saveStudio(id, token, input, status) {
       requireToken(token);

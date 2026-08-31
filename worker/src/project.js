@@ -45,7 +45,7 @@ export function emptyProject(projectId) {
     gallery: [{ id: crypto.randomUUID(), mediaType: "image", mediaUrl: "", imageUrl: "", title: "", story: "" }],
     music: { tracks: [], sourceType: "catalog", catalogId: "", audioUrl: "", coverUrl: "", title: "", artist: "" },
     letter: { greeting: "", paragraphs: [], signoff: "" },
-    settings: { wishEnabled: true },
+    settings: { wishEnabled: true, language: "id" },
     createdAt: "",
     updatedAt: "",
     publishedAt: null
@@ -61,6 +61,8 @@ export function normalizeProject(input, projectId, existing = null) {
   const music = source.music && typeof source.music === "object" ? source.music : {};
   const letter = source.letter && typeof source.letter === "object" ? source.letter : {};
   const settings = source.settings && typeof source.settings === "object" ? source.settings : {};
+  const language = (Object.hasOwn(settings, "language") ? settings.language : previous.settings?.language) === "en" ? "en" : "id";
+  const defaultSubtitle = (value, id, en) => typeof value === "string" && value !== id && value !== en ? value : language === "en" ? en : id;
   const gallerySource = Array.isArray(source.gallery) ? source.gallery.slice(0, MAX_GALLERY_ITEMS) : [];
   const gallery = gallerySource.map((item, index) => {
     const mediaType = item?.mediaType === "video" ? "video" : "image";
@@ -96,7 +98,7 @@ export function normalizeProject(input, projectId, existing = null) {
       recipient: cleanText(identity.recipient, "", 80),
       sender: cleanText(identity.sender, "", 80),
       birthdayDate: cleanText(identity.birthdayDate, "", 40),
-      subtitle: cleanText(identity.subtitle, previous.identity?.subtitle || "Empat kejutan kecil yang dibuat khusus untukmu.", 120)
+      subtitle: cleanText(identity.subtitle, defaultSubtitle(previous.identity?.subtitle, "Empat kejutan kecil yang dibuat khusus untukmu.", "Four little surprises made especially for you."), 120)
     },
     warmWish: {
       message: cleanText(warmWish.message, "", 650),
@@ -104,7 +106,7 @@ export function normalizeProject(input, projectId, existing = null) {
     },
     galleryRoom: {
       title: cleanText(galleryRoom.title, previous.galleryRoom?.title || "Gallery Room", 80),
-      subtitle: cleanText(galleryRoom.subtitle, previous.galleryRoom?.subtitle || "Kumpulan momen yang dipilih khusus untukmu.", 160)
+      subtitle: cleanText(galleryRoom.subtitle, defaultSubtitle(previous.galleryRoom?.subtitle, "Kumpulan momen yang dipilih khusus untukmu.", "A collection of moments chosen just for you."), 160)
     },
     gallery: gallery.length ? gallery : emptyProject(projectId).gallery,
     music: {
@@ -118,7 +120,7 @@ export function normalizeProject(input, projectId, existing = null) {
         : [],
       signoff: cleanText(letter.signoff, "", 220)
     },
-    settings: { wishEnabled: settings.wishEnabled !== false },
+    settings: { wishEnabled: settings.wishEnabled !== false, language },
     createdAt: previous.createdAt || cleanText(source.createdAt, ""),
     updatedAt: previous.updatedAt || cleanText(source.updatedAt, ""),
     publishedAt: previous.publishedAt || source.publishedAt || null
