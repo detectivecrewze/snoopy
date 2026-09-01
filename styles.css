@@ -665,8 +665,10 @@ body[data-theme="nailong"] .gift-card [data-gif="letterLogo"]::after {
 .wish-divider { display:block; width:74px; height:2px; margin:1.25rem 0; background:linear-gradient(90deg,var(--red),transparent); }
 .wish-copy > p:not(.eyebrow) { margin:0; color:color-mix(in srgb,var(--ink) 88%,var(--muted)); font:600 clamp(1.2rem,2.5vw,1.55rem)/1.5 var(--font-hand); }
 .note-card .signature { margin-top:1.45rem!important; color:var(--muted)!important; font-size:1.25rem!important; }
-.wish-footnote { display:flex; align-items:center; justify-content:center; gap:.75rem; margin:1.55rem auto 0; color:var(--muted); font:600 1rem/1 var(--font-hand); text-align:center; }
-.wish-footnote span { width:42px; height:1px; background:color-mix(in srgb,var(--muted) 45%,transparent); }
+.wish-footnote { display:flex; align-items:center; justify-content:center; gap:clamp(.5rem, 2vw, .75rem); width:min(100%, 540px); margin:1.55rem auto 0; color:var(--muted); font:600 clamp(1.05rem, 2.2vw, 1.25rem)/1.3 var(--font-hand); text-align:center; }
+.wish-footnote span:first-child,
+.wish-footnote span:last-child { display:inline-block; width:clamp(20px, 6vw, 42px); height:1px; background:color-mix(in srgb,var(--muted) 45%,transparent); flex-shrink:1; }
+.wish-footnote span:not(:first-child):not(:last-child) { display:inline; width:auto; height:auto; background:transparent; flex-shrink:0; white-space:normal; max-width:100%; }
 
 .memories-view { position:relative; }
 .memory-stage { position:relative; display:grid; grid-template-columns:auto minmax(0, 520px) auto; align-items:center; justify-content:center; gap:clamp(.7rem,3vw,1.5rem); margin-top:1.5rem; }
@@ -863,8 +865,9 @@ noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; colo
   .wish-divider { margin-block:.9rem; }
   .wish-copy > p:not(.eyebrow) { font-size:1.08rem; line-height:1.48; }
   .note-card .signature { margin-top:1rem!important; font-size:1.05rem!important; }
-  .wish-footnote { gap:.45rem; margin-top:1rem; font-size:.85rem; }
-  .wish-footnote span { width:24px; }
+  .wish-footnote { gap:.5rem; margin-top:1rem; font-size:.95rem; }
+  .wish-footnote span:first-child,
+  .wish-footnote span:last-child { width:24px; }
   .memory-stage { grid-template-columns:1fr 1fr; align-items:end; }.memory-stage.is-single { grid-template-columns:minmax(0,1fr); }.polaroid { grid-column:1/-1; grid-row:1; }.memory-stage .round-button { grid-row:2; justify-self:center; }
   .record-scene { width:min(100%,320px); min-height:292px; margin-inline:auto; }
   .turntable { right:auto; left:50%; width:min(92%,300px); transform:translateX(-50%); box-shadow:7px 8px 0 var(--ink); }
