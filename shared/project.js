@@ -7,14 +7,18 @@
 
   const SCHEMA_VERSION = 3;
   const DEFAULT_SUBTITLES = Object.freeze({
-    id: Object.freeze({home: "Empat kejutan kecil yang dibuat khusus untukmu.", gallery: "Kumpulan momen yang dipilih khusus untukmu."}),
-    en: Object.freeze({home: "Four little surprises made especially for you.", gallery: "A collection of moments chosen just for you."})
+    id: Object.freeze({home: "Lima kejutan kecil yang dibuat khusus untukmu.", gallery: "Kumpulan momen yang dipilih khusus untukmu."}),
+    en: Object.freeze({home: "Five little surprises made especially for you.", gallery: "A collection of moments chosen just for you."})
   });
+  const LEGACY_HOME_SUBTITLES = new Set([
+    "Empat kejutan kecil yang dibuat khusus untukmu.",
+    "Four little surprises made especially for you."
+  ]);
   function normalizeLanguage(value) { return value === "en" ? "en" : "id"; }
   function changeLanguage(project, value) {
     const language = normalizeLanguage(value);
     for (const [section, key] of [["identity", "home"], ["galleryRoom", "gallery"]]) {
-      if (project[section] && Object.values(DEFAULT_SUBTITLES).some(defaults => project[section].subtitle === defaults[key])) {
+      if (project[section] && (Object.values(DEFAULT_SUBTITLES).some(defaults => project[section].subtitle === defaults[key]) || (key === "home" && LEGACY_HOME_SUBTITLES.has(project[section].subtitle)))) {
         project[section].subtitle = DEFAULT_SUBTITLES[language][key];
       }
     }
@@ -165,7 +169,7 @@
         recipient: "",
         sender: "",
         birthdayDate: "",
-        subtitle: "Empat kejutan kecil yang dibuat khusus untukmu."
+        subtitle: "Lima kejutan kecil yang dibuat khusus untukmu."
       },
       warmWish: { message: "", signature: "" },
       galleryRoom: {
@@ -218,6 +222,7 @@
       artist: text(track && track.artist, "")
     })).filter(track => track.audioUrl || track.title);
     const primaryTrack = tracks[0] || { sourceType: "catalog", catalogId: "", audioUrl: "", coverUrl: "", title: "", artist: "" };
+    const identitySubtitle = text(identity.subtitle, fallback.identity.subtitle);
 
     return {
       schemaVersion: SCHEMA_VERSION,
@@ -228,7 +233,7 @@
         recipient: text(identity.recipient, ""),
         sender: text(identity.sender, ""),
         birthdayDate: text(identity.birthdayDate, ""),
-        subtitle: text(identity.subtitle, fallback.identity.subtitle)
+        subtitle: LEGACY_HOME_SUBTITLES.has(identitySubtitle) ? fallback.identity.subtitle : identitySubtitle
       },
       warmWish: {
         message: text(warmWish.message, ""),
@@ -282,13 +287,40 @@
     return { valid: Object.keys(errors).length === 0, errors, project: normalized };
   }
 
+  function birthdayCalendar(value, locale = "id-ID") {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const monthIndex = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    if (year < 1000 || monthIndex < 0 || monthIndex > 11 || day < 1) return null;
+
+    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    if (day > daysInMonth) return null;
+    const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+    const selectedLocale = String(locale || "id-ID");
+    const monthDate = new Date(Date.UTC(year, monthIndex, 1));
+    const birthdayDate = new Date(Date.UTC(year, monthIndex, day));
+    const monthLabel = new Intl.DateTimeFormat(selectedLocale, {
+      month: "long", year: "numeric", timeZone: "UTC"
+    }).format(monthDate);
+    const formattedDate = new Intl.DateTimeFormat(selectedLocale, {
+      day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+    }).format(birthdayDate);
+    const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(selectedLocale, {
+      weekday: "short", timeZone: "UTC"
+    }).format(new Date(Date.UTC(2023, 0, index + 1))).replace(/\.$/, ""));
+    const cells = Array.from({ length: 42 }, (_, index) => {
+      const dateNumber = index - firstWeekday + 1;
+      if (dateNumber < 1 || dateNumber > daysInMonth) return null;
+      return { day: dateNumber, isBirthday: dateNumber === day };
+    });
+    return { year, month: monthIndex + 1, day, daysInMonth, firstWeekday, monthLabel, formattedDate, weekdays, cells };
+  }
+
   function formatBirthdayDate(value, locale = "id-ID") {
     if (!value) return locale.startsWith("en") ? "Your special day" : "Hari spesialmu";
-    const isoMatch = /^\d{4}-\d{2}-\d{2}$/.test(value);
-    if (!isoMatch) return value;
-    const date = new Date(`${value}T00:00:00`);
-    if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(date);
+    return birthdayCalendar(value, locale)?.formattedDate || value;
   }
 
   function projectIdFromPath(pathname, search = "") {
@@ -317,6 +349,7 @@
     normalizeThemeId,
     getTheme,
     validateProject,
+    birthdayCalendar,
     formatBirthdayDate,
     projectIdFromPath,
     makeId

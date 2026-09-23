@@ -35,6 +35,20 @@ test("gift production shell no longer loads customer config.js", () => {
   assert.doesNotMatch(read("app.js"), /#letter-date/);
 });
 
+test("birthday calendar is the first visible gift room and uses the theme character", () => {
+  const gift = read("gift/index.html");
+  assert.equal((gift.match(/class="gift-card /g) || []).length, 5);
+  assert.match(gift, /class="gift-card gift-card--calendar"[^>]+id="birthday-calendar-trigger"[^>]+data-open-view="calendar"/);
+  assert.match(gift, /gift-card--calendar[\s\S]+?data-gif="welcome"/);
+  assert.doesNotMatch(gift, /calendar-character/);
+  assert.match(gift, /gift-number">01<[\s\S]+?gift-number">02<[\s\S]+?gift-number">03<[\s\S]+?gift-number">04<[\s\S]+?gift-number">05</);
+  assert.match(gift, /id="calendar-days"[^>]+role="grid"/);
+  assert.match(read("app.js"), /Project\.birthdayCalendar\(identity\.birthdayDate, I18n\.locale\)/);
+  assert.match(read("app.js"), /calendarTrigger\.hidden = !birthdayCalendar/);
+  assert.match(read("styles.css"), /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+  assert.match(read("studio/index.html"), /ui\.birthday\.date\.calendar\.help/);
+});
+
 test("root landing page is isolated from gift runtime and links to the main store", () => {
   const landing = read("index.html");
   const landingStyles = read("landing/styles.css");

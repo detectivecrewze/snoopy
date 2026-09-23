@@ -126,14 +126,22 @@
         <img alt="Snoopy and Woodstock relaxing together" hidden>
         <div class="gif-placeholder"><span>GIF</span><strong>COZY</strong></div>
       </div>
-      <p class="eyebrow" id="birthday-date">Your special day</p>
+      <p class="eyebrow birthday-date" id="birthday-date">Your special day</p>
       <h2 id="home-title"><span data-i18n="gift.happy">Happy Birthday,</span><br><span id="recipient-name">Birthday Star!</span></h2>
-      <p id="home-subtitle">Four little surprises made especially for you.</p>
+      <p id="home-subtitle">Five little surprises made especially for you.</p>
     </header>
 
     <main class="gift-grid" aria-label="Birthday surprises" data-i18n-aria-label="gift.surprises">
-      <button class="gift-card gift-card--yellow" type="button" data-open-view="wishes">
+      <button class="gift-card gift-card--calendar" id="birthday-calendar-trigger" type="button" data-open-view="calendar">
         <span class="gift-number">01</span>
+        <div class="gif-slot gif-slot--card" data-gif="welcome">
+          <img alt="Birthday calendar character" hidden>
+          <div class="gif-placeholder"><span>GIF</span><strong>WELCOME</strong></div>
+        </div>
+        <span class="gift-label"><strong data-i18n="gift.calendarCard">Birthday Calendar</strong><small data-i18n="gift.calendarCardHint">the day your story began</small></span>
+      </button>
+      <button class="gift-card gift-card--yellow" type="button" data-open-view="wishes">
+        <span class="gift-number">02</span>
         <div class="gif-slot gif-slot--card" data-gif="hug">
           <img alt="Birthday hug animation" hidden>
           <div class="gif-placeholder"><span>GIF</span><strong>HUG</strong></div>
@@ -141,7 +149,7 @@
         <span class="gift-label"><strong data-i18n="gift.warm">Warm Wishes</strong><small data-i18n="gift.hugWeb">a hug in web form</small></span>
       </button>
       <button class="gift-card gift-card--blue" type="button" data-open-view="memories">
-        <span class="gift-number">02</span>
+        <span class="gift-number">03</span>
         <div class="gif-slot gif-slot--card" data-gif="memoriesLogo">
           <img alt="Snoopy exploring memories" hidden>
           <div class="gif-placeholder"><span>GIF</span><strong>MEMORIES</strong></div>
@@ -149,7 +157,7 @@
         <span class="gift-label"><strong id="memory-card-title">Gallery Room</strong><small id="memory-card-description" data-i18n="ui.a.collection.of.moments.chosen.just">Kumpulan momen yang dipilih khusus untukmu.</small></span>
       </button>
       <button class="gift-card gift-card--red" type="button" data-open-view="music">
-        <span class="gift-number">03</span>
+        <span class="gift-number">04</span>
         <div class="gif-slot gif-slot--card" data-gif="dance">
           <img alt="Dancing animation" hidden>
           <div class="gif-placeholder"><span>GIF</span><strong>DANCE</strong></div>
@@ -157,7 +165,7 @@
         <span class="gift-label"><strong data-i18n="gift.song">Our Song</strong><small data-i18n="gift.vibes">press play for good vibes</small></span>
       </button>
       <button class="gift-card gift-card--cream" type="button" data-open-view="letter">
-        <span class="gift-number">04</span>
+        <span class="gift-number">05</span>
         <div class="gif-slot gif-slot--card" data-gif="letterLogo">
           <img alt="Snoopy writing a special letter" hidden>
           <div class="gif-placeholder"><span>GIF</span><strong>LETTER</strong></div>
@@ -170,6 +178,26 @@
 
   <section class="detail-screen screen" id="detail-screen" aria-live="polite">
     <button class="back-button" id="back-button" type="button" aria-label="Back to all gifts" data-i18n-aria-label="gift.backAria">← <span data-i18n="gift.back">all gifts</span></button>
+
+    <article class="detail-view calendar-view" data-view="calendar" aria-labelledby="calendar-title">
+      <div class="calendar-scene">
+        <span class="calendar-doodle calendar-doodle--star" aria-hidden="true"></span>
+        <span class="calendar-doodle calendar-doodle--heart" aria-hidden="true"></span>
+        <section class="birthday-calendar">
+          <div class="calendar-binding" aria-hidden="true"></div>
+          <header class="calendar-heading">
+            <p data-i18n="gift.calendarEyebrow">YOUR SPECIAL-DAY CALENDAR</p>
+            <h2 id="calendar-title" tabindex="-1">Birthday month</h2>
+          </header>
+          <div class="calendar-weekdays" id="calendar-weekdays" role="row"></div>
+          <div class="calendar-days" id="calendar-days" role="grid" aria-label="Birthday month calendar" data-i18n-aria-label="gift.calendarGridAria"></div>
+          <footer class="calendar-note">
+            <span aria-hidden="true"></span>
+            <p data-i18n="gift.calendarNote">The day your story began.</p>
+          </footer>
+        </section>
+      </div>
+    </article>
 
     <article class="detail-view wishes-view" data-view="wishes" aria-labelledby="wishes-title">
       <div class="wishes-layout">
@@ -184,7 +212,7 @@
             <span class="wish-visual-caption" data-i18n="gift.wrapped">wrapped with care</span>
           </div>
           <div class="wish-copy">
-            <p class="eyebrow" data-i18n="gift.surprise1">Surprise no. 01</p>
+            <p class="eyebrow" data-i18n="gift.surprise2">Surprise no. 02</p>
             <h2 id="wishes-title" data-i18n="gift.hug">A warm hug for you</h2>
             <span class="wish-divider" aria-hidden="true"></span>
             <p id="wish-message">May today feel soft, bright, and full of the kind of happiness that stays with you long after the candles are gone.</p>
@@ -197,7 +225,7 @@
 
     <article class="detail-view memories-view" data-view="memories" aria-labelledby="memories-title">
       <header class="detail-heading">
-        <p class="eyebrow" data-i18n="gift.surprise2">Surprise no. 02</p>
+        <p class="eyebrow" data-i18n="gift.surprise3">Surprise no. 03</p>
         <h2 id="memories-title">Gallery Room</h2>
         <p id="memories-subtitle" data-i18n="ui.a.collection.of.moments.chosen.just">Kumpulan momen yang dipilih khusus untukmu.</p>
       </header>
@@ -225,7 +253,7 @@
           </div>
         </div>
         <div class="player-card">
-          <p class="eyebrow" data-i18n="gift.surprise3">Surprise no. 03</p>
+          <p class="eyebrow" data-i18n="gift.surprise4">Surprise no. 04</p>
           <h2 id="music-heading" data-i18n="gift.musicHeading">A song for you</h2>
           <p class="track-name" id="track-name">Our Special Song</p>
           <p class="artist-name" id="artist-name">From me, to you</p>
@@ -248,7 +276,7 @@
     <article class="detail-view letter-view" data-view="letter" aria-labelledby="letter-heading">
       <div class="letter-paper" id="letter-paper">
         <div class="tape" aria-hidden="true"></div>
-        <p class="eyebrow" data-i18n="gift.surprise4">Surprise no. 04</p>
+        <p class="eyebrow" data-i18n="gift.surprise5">Surprise no. 05</p>
         <h2 class="letter-heading" id="letter-heading">A letter for you</h2>
         <div class="letter-copy" id="letter-copy"></div>
         <div class="gif-slot gif-slot--letter" data-gif="letter">

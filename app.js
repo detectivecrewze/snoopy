@@ -23,6 +23,7 @@
   let memories = [];
   let typingTimer = null;
   let fullLetterMarkup = "";
+  let lastDetailTrigger = null;
 
   const screens = $$(".screen");
   const gate = $("#gate");
@@ -55,12 +56,52 @@
     showScreen(gate);
   }
 
+  function renderBirthdayCalendar(model) {
+    const weekdays = $("#calendar-weekdays");
+    const days = $("#calendar-days");
+    weekdays.replaceChildren();
+    days.replaceChildren();
+    if (!model) return;
+
+    $("#calendar-title").textContent = model.monthLabel;
+    model.weekdays.forEach(label => {
+      const heading = document.createElement("span");
+      heading.setAttribute("role", "columnheader");
+      heading.textContent = label;
+      weekdays.appendChild(heading);
+    });
+    model.cells.forEach(cell => {
+      const day = document.createElement("span");
+      day.className = "calendar-day";
+      day.setAttribute("role", "gridcell");
+      if (!cell) {
+        day.classList.add("is-empty");
+        day.setAttribute("aria-hidden", "true");
+      } else {
+        day.textContent = String(cell.day);
+        if (cell.isBirthday) {
+          day.classList.add("is-birthday");
+          day.setAttribute("aria-current", "date");
+          day.setAttribute("aria-label", t("gift.calendarBirthdayAria", { date: model.formattedDate }));
+        }
+      }
+      days.appendChild(day);
+    });
+  }
+
   function fillContent() {
     const identity = config.identity;
     $("#recipient-name").textContent = `${identity.recipient || "Birthday Star"}!`;
     I18n.bind($("#gate-recipient"), () => identity.recipient || t("fallback.you"));
     I18n.bind($("#gate-sender"), () => identity.sender || t("fallback.love"));
+    const birthdayCalendar = Project.birthdayCalendar(identity.birthdayDate, I18n.locale);
+    const calendarTrigger = $("#birthday-calendar-trigger");
     $("#birthday-date").textContent = Project.formatBirthdayDate(identity.birthdayDate, I18n.locale);
+    calendarTrigger.hidden = !birthdayCalendar;
+    calendarTrigger.disabled = !birthdayCalendar;
+    if (birthdayCalendar) calendarTrigger.setAttribute("aria-label", t("gift.calendarOpenAria", { name: identity.recipient || t("fallback.you") }));
+    else calendarTrigger.removeAttribute("aria-label");
+    renderBirthdayCalendar(birthdayCalendar);
     $("#home-subtitle").textContent = identity.subtitle;
     I18n.bind($("#wish-message"), () => config.warmWish.message || t("ui.may.your.special.day.be.filled"));
     $("#wish-signature").textContent = config.warmWish.signature || identity.sender;
@@ -360,13 +401,25 @@
   $$('[data-open-view]').forEach(button => {
     button.addEventListener("click", () => {
       const viewName = button.dataset.openView;
+      lastDetailTrigger = button;
       $$(".detail-view").forEach(view => view.classList.toggle("is-visible", view.dataset.view === viewName));
       showScreen(detailScreen);
       if (viewName === "memories") renderMemory(memoryIndex);
       if (viewName === "letter") typeLetter();
+      if (viewName === "calendar") window.requestAnimationFrame(() => $("#calendar-title").focus({ preventScroll: true }));
     });
   });
-  $("#back-button").addEventListener("click", () => showScreen(home));
+  function returnToHome() {
+    const focusTarget = lastDetailTrigger;
+    showScreen(home);
+    window.requestAnimationFrame(() => focusTarget?.focus({ preventScroll: true }));
+  }
+  $("#back-button").addEventListener("click", returnToHome);
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !detailScreen.classList.contains("is-active")) return;
+    event.preventDefault();
+    returnToHome();
+  });
   $("#memory-prev").addEventListener("click", () => renderMemory(memoryIndex - 1));
   $("#memory-next").addEventListener("click", () => renderMemory(memoryIndex + 1));
 

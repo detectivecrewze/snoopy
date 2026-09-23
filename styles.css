@@ -261,7 +261,7 @@ p { line-height: 1.6; }
 .home-header h2 { color: var(--red); text-shadow: 3px 3px 0 var(--white), 5px 5px 0 var(--yellow); }
 .home-header h2 span { color: var(--ink); }
 .home-header > p:last-child { margin: .8rem auto 0; color: var(--muted); }
-.gift-grid { display: grid; width: min(100%, 850px); grid-template-columns: repeat(4, 1fr); gap: clamp(.9rem, 2.2vw, 1.4rem); }
+.gift-grid { display: grid; width: min(100%, 1080px); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.8rem, 1.7vw, 1.25rem); }
 .gift-card {
   position: relative;
   display: flex;
@@ -281,6 +281,45 @@ p { line-height: 1.6; }
 .gift-card:nth-child(odd) { transform: rotate(-1deg); }.gift-card:nth-child(even) { transform: rotate(1deg); }
 .gift-card:hover { transform: translate(2px, 3px) rotate(0); box-shadow: 4px 5px 0 var(--ink); }
 .gift-card--yellow { background: var(--card-warm); }.gift-card--blue { background: var(--card-cool); }.gift-card--red { background: var(--card-primary); }.gift-card--cream { background: var(--paper); }
+.gift-card--calendar {
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(145deg,color-mix(in srgb,var(--blue) 82%,var(--paper)),color-mix(in srgb,var(--card-cool) 68%,var(--paper)));
+}
+.gift-card--calendar::after { content:"♥"; position:absolute; top:1rem; right:1rem; color:var(--red); font:700 1.1rem/1 var(--font-display); transform:rotate(12deg); }
+.gift-card--calendar .gif-slot--card { isolation:isolate; overflow:visible; }
+.gift-card--calendar .gif-slot--card::before {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  z-index:0;
+  width:min(94%,178px);
+  aspect-ratio:1.42;
+  border:2px solid color-mix(in srgb,var(--blue-dark) 42%,var(--ink));
+  border-radius:52% 48% 46% 54% / 48% 55% 45% 52%;
+  background:
+    radial-gradient(circle at 22% 24%,rgba(255,255,255,.82) 0 4px,transparent 4.5px),
+    radial-gradient(circle at 78% 72%,color-mix(in srgb,var(--yellow) 72%,transparent) 0 5px,transparent 5.5px),
+    color-mix(in srgb,var(--paper) 54%,var(--blue));
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--blue-dark) 18%,transparent);
+  transform:translate(-50%,-50%) rotate(-3deg);
+}
+.gift-card--calendar .gif-slot--card::after {
+  content:"";
+  position:absolute;
+  top:17%;
+  right:7%;
+  z-index:3;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--yellow);
+  box-shadow:-132px 16px 0 -1px var(--red),-17px 76px 0 -2px var(--blue-dark),-112px 78px 0 -2px var(--paper);
+  pointer-events:none;
+}
+.gift-card--calendar [data-gif="welcome"] img { width:92%; height:92%; filter:drop-shadow(0 5px 3px color-mix(in srgb,var(--ink) 15%,transparent)); }
 .gift-number { font: 700 .75rem var(--font-display); }
 .gif-slot--card { width: 100%; height: 145px; }
 .gift-card .gif-slot--card img { position:relative; z-index:2; }
@@ -732,6 +771,10 @@ body[data-theme="nailong"] .gift-card [data-gif="letterLogo"]::after {
 
 noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; color:#fff; background:var(--red); text-align:center; }
 
+@media (max-width: 1050px) and (min-width: 801px) {
+  .gift-grid { width:min(100%,760px); grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
 @media (max-width: 800px) {
   .gate { align-items:flex-start; overflow-y:auto; }
   .gate-card { width:min(100%,540px); grid-template-columns:1fr; gap:1.7rem; margin:auto; padding:2.3rem 2rem; text-align:center; }
@@ -740,6 +783,8 @@ noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; colo
   .gate-copy .lead { margin-inline:auto; }
   .volume-note { margin-inline:auto; }
   .gift-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:520px; }
+  .gift-card--calendar { grid-column:1 / -1; min-height:245px; }
+  .gift-card--calendar .gif-slot--card { width:min(100%,260px); margin-inline:auto; }
   .gift-card { min-height:255px; }
   .music-layout { grid-template-columns:1fr; }
   .note-card--wishes { min-height:0; grid-template-columns:1fr; gap:1.2rem; padding:2.2rem 2rem 2.5rem; text-align:center; }
@@ -783,6 +828,11 @@ noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; colo
   .wish-submit-button { width:100%; padding-inline:.75rem; }
   .gift-grid { gap:13px; }
   .gift-card { min-height:205px; padding:.75rem; border-radius:18px; box-shadow:5px 6px 0 var(--ink); }
+  .gift-card--calendar { min-height:205px; }
+  .gift-card--calendar .gif-slot--card { width:150px; height:86px; flex-basis:86px; margin-inline:auto; }
+  .gift-card--calendar .gif-slot--card::before { width:172px; }
+  .gift-card--calendar .gif-slot--card::after { top:8%; right:-6%; box-shadow:-146px 12px 0 -1px var(--red),-12px 72px 0 -2px var(--blue-dark),-128px 72px 0 -2px var(--paper); }
+  .gift-card--calendar [data-gif="welcome"] img { width:82%; height:82%; }
   .gif-slot--card { height:105px; flex:0 0 105px; }
   .gift-card [data-gif="memoriesLogo"] img,
   .gift-card [data-gif="letterLogo"] img { width:76%; height:76%; }
@@ -917,3 +967,35 @@ noscript { position:fixed; inset:auto 10px 10px; z-index:300; padding:1rem; colo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+/* Birthday calendar: a code-only scrapbook page generated from birthdayDate. */
+.birthday-date { position:relative; z-index:3; display:inline-block; margin:0 0 .85rem; padding:.55rem 1.2rem .48rem; border:3px solid var(--ink); border-radius:999px 920px 999px 880px; color:var(--ink); background:var(--yellow); box-shadow:4px 5px 0 var(--ink); font-size:.75rem; letter-spacing:.06em; transform:rotate(-1deg); }
+
+.calendar-view { width:min(100%,820px); }
+.calendar-scene { position:relative; isolation:isolate; width:100%; padding:clamp(2.15rem,7vw,4.7rem) clamp(1.1rem,6vw,4rem); overflow:hidden; border:3px solid var(--ink); border-radius:27px 11px 24px 14px; background:radial-gradient(circle at 12px 12px,color-mix(in srgb,var(--paper) 22%,transparent) 0 1.2px,transparent 1.6px) 0 0/14px 14px,repeating-linear-gradient(42deg,color-mix(in srgb,var(--blue-dark) 12%,transparent) 0 1px,transparent 1px 5px),linear-gradient(145deg,color-mix(in srgb,var(--blue) 82%,var(--paper)),color-mix(in srgb,var(--blue-dark) 68%,var(--blue))); box-shadow:10px 12px 0 var(--ink); }
+.calendar-scene::before,.calendar-scene::after { content:""; position:absolute; z-index:-1; border:2px solid color-mix(in srgb,var(--ink) 75%,transparent); background:color-mix(in srgb,var(--yellow) 78%,var(--paper)); }
+.calendar-scene::before { top:8%; left:-31px; width:98px; height:28px; transform:rotate(-14deg); }
+.calendar-scene::after { right:-30px; bottom:9%; width:112px; height:34px; background:color-mix(in srgb,var(--red) 76%,var(--paper)); transform:rotate(11deg); }
+.birthday-calendar { position:relative; width:min(100%,650px); margin:auto; padding:clamp(2.8rem,6vw,4rem) clamp(1rem,5vw,3rem) clamp(2rem,5vw,3rem); border:3px solid var(--ink); border-radius:9px 5px 12px 7px; background:linear-gradient(90deg,transparent 0 98%,color-mix(in srgb,var(--red) 8%,transparent) 98%),repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 2.5%,transparent) 0 1px,transparent 1px 4px),var(--paper); box-shadow:8px 9px 0 color-mix(in srgb,var(--ink) 88%,transparent); transform:rotate(-.45deg); }
+.birthday-calendar::before { content:""; position:absolute; top:-15px; left:50%; width:clamp(82px,23%,132px); height:34px; border:1px solid color-mix(in srgb,var(--ink) 18%,transparent); background:color-mix(in srgb,var(--yellow) 64%,transparent); box-shadow:inset 0 0 9px color-mix(in srgb,var(--paper) 45%,transparent); transform:translateX(-50%) rotate(2.5deg); }
+.birthday-calendar::after { content:""; position:absolute; right:8px; bottom:-9px; left:8px; height:13px; background:linear-gradient(135deg,transparent 7px,var(--paper) 0) 0 0/15px 15px,linear-gradient(225deg,transparent 7px,var(--paper) 0) 7px 0/15px 15px; filter:drop-shadow(0 2px 0 var(--ink)); }
+.calendar-binding { position:absolute; top:15px; right:clamp(.85rem,3vw,1.55rem); left:clamp(.85rem,3vw,1.55rem); height:13px; background:radial-gradient(circle,var(--ink) 0 3px,color-mix(in srgb,var(--paper) 30%,transparent) 3.5px 6px,transparent 6.5px) 0 50%/29px 13px repeat-x; opacity:.78; }
+.calendar-heading { position:relative; padding-bottom:1rem; text-align:center; }
+.calendar-heading::after { content:""; display:block; width:min(80%,330px); height:2px; margin:.85rem auto 0; background:linear-gradient(90deg,transparent,var(--red) 14% 86%,transparent); transform:rotate(-.4deg); }
+.calendar-heading p { margin:0 0 .45rem; color:var(--red-dark); font:700 clamp(.62rem,1.7vw,.76rem)/1 var(--font-display); letter-spacing:.14em; text-transform:uppercase; }
+.calendar-heading h2 { color:var(--ink); font-size:clamp(2rem,6vw,3.55rem); text-transform:capitalize; }.calendar-heading h2:focus { outline:0; }
+.calendar-weekdays,.calendar-days { display:grid; min-width:0; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.calendar-weekdays { margin-bottom:.3rem; border-bottom:2px solid var(--ink); }
+.calendar-weekdays span { min-width:0; padding:.35rem .1rem .45rem; color:var(--muted); font:700 clamp(.58rem,1.9vw,.74rem)/1 var(--font-display); text-align:center; text-transform:uppercase; }
+.calendar-days { border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent); border-left:1px solid color-mix(in srgb,var(--ink) 22%,transparent); }
+.calendar-day { position:relative; display:grid; min-width:0; min-height:clamp(42px,7vw,60px); place-items:center; border-right:1px solid color-mix(in srgb,var(--ink) 22%,transparent); border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent); font:700 clamp(.78rem,2vw,1rem)/1 var(--font-display); }
+.calendar-day.is-empty { background:color-mix(in srgb,var(--cream) 38%,transparent); }.calendar-day.is-birthday { z-index:2; font-size:clamp(1rem,2.7vw,1.3rem); }
+.calendar-day.is-birthday::before { content:""; position:absolute; z-index:-1; width:clamp(32px,5.2vw,45px); aspect-ratio:1; border:3px solid var(--ink); border-radius:48% 52% 45% 55%; background:var(--yellow); box-shadow:2px 3px 0 color-mix(in srgb,var(--red) 70%,transparent); transform:rotate(-8deg) scale(0); animation:calendar-marker .55s .28s cubic-bezier(.2,1.55,.42,1) forwards; }
+.calendar-day.is-birthday::after { content:"♥"; position:absolute; top:-7px; right:4%; color:var(--red); font:700 clamp(.8rem,2.3vw,1.15rem)/1 var(--font-display); text-shadow:1px 1px 0 var(--paper); transform:rotate(12deg); animation:calendar-heart .45s .68s cubic-bezier(.2,1.45,.4,1) both; }
+@keyframes calendar-marker { to { transform:rotate(-8deg) scale(1); } } @keyframes calendar-heart { from { opacity:0; transform:translateY(5px) rotate(12deg) scale(.4); } }
+.calendar-note { display:flex; align-items:center; justify-content:center; gap:.65rem; margin-top:clamp(1rem,3vw,1.45rem); text-align:center; }
+.calendar-note span { width:32px; height:24px; flex:0 0 auto; background:var(--red); clip-path:polygon(50% 92%,5% 43%,5% 22%,20% 6%,39% 6%,50% 20%,61% 6%,80% 6%,95% 22%,95% 43%); transform:rotate(-7deg); }
+.calendar-note p { margin:0; color:var(--muted); font:600 clamp(1rem,2.8vw,1.3rem)/1.15 var(--font-hand); }
+.calendar-doodle { position:absolute; z-index:2; pointer-events:none; }.calendar-doodle--star { top:7%; left:4%; width:clamp(38px,8vw,64px); aspect-ratio:1; border:3px solid var(--ink); background:var(--yellow); clip-path:polygon(50% 0,61% 34%,98% 35%,68% 56%,79% 94%,50% 71%,21% 94%,32% 56%,2% 35%,39% 34%); transform:rotate(-11deg); }.calendar-doodle--heart { right:6%; bottom:7%; width:clamp(32px,7vw,54px); height:clamp(32px,7vw,54px); background:var(--red); clip-path:polygon(50% 92%,5% 43%,5% 22%,20% 6%,39% 6%,50% 20%,61% 6%,80% 6%,95% 22%,95% 43%); filter:drop-shadow(2px 2px 0 var(--ink)); transform:rotate(9deg); }
+@media (max-width:520px) { .birthday-date{margin-bottom:.7rem;padding:.48rem 1rem .42rem;box-shadow:3px 4px 0 var(--ink);font-size:.68rem}.calendar-view{margin-top:1px}.calendar-scene{padding:2.15rem .75rem 2.4rem;border-radius:20px 8px 18px 10px;box-shadow:7px 8px 0 var(--ink)}.birthday-calendar{padding:2.55rem .6rem 1.65rem;border-radius:7px 4px 9px 5px;box-shadow:5px 6px 0 color-mix(in srgb,var(--ink) 88%,transparent);transform:rotate(-.25deg)}.birthday-calendar::before{top:-11px;height:25px}.birthday-calendar::after{bottom:-7px;height:10px;background-size:12px 12px}.calendar-binding{top:12px;height:10px;background-size:23px 10px}.calendar-heading{padding-bottom:.75rem}.calendar-heading p{margin-bottom:.35rem;font-size:.56rem;letter-spacing:.1em}.calendar-heading h2{font-size:clamp(1.8rem,9vw,2.45rem)}.calendar-heading::after{margin-top:.6rem}.calendar-weekdays span{padding:.28rem .03rem .35rem;font-size:clamp(.49rem,2.45vw,.62rem);letter-spacing:-.02em}.calendar-day{min-height:clamp(34px,10.5vw,43px);font-size:clamp(.67rem,3vw,.84rem)}.calendar-day.is-birthday{font-size:.95rem}.calendar-day.is-birthday::before{width:clamp(28px,9vw,36px);border-width:2px}.calendar-day.is-birthday::after{top:-5px;right:0;font-size:.78rem}.calendar-note{gap:.45rem;margin-top:.95rem}.calendar-note span{width:24px;height:18px}.calendar-note p{font-size:1rem}.calendar-doodle--star{top:4%;left:2%;width:36px;border-width:2px}.calendar-doodle--heart{right:2%;bottom:3%;width:32px;height:32px} }
+@media (max-width:360px) { .calendar-scene{padding-inline:.55rem}.birthday-calendar{padding-inline:.42rem}.calendar-weekdays span{font-size:.46rem}.calendar-day{min-height:32px} }

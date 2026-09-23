@@ -55,6 +55,14 @@ test("switching languages preserves every personal field and only changes exact 
   customized.settings.language = "en";
   assert.deepEqual(project, customized);
 });
+test("old four-room default subtitles upgrade to the visible five-room copy", () => {
+  const upgradedId = Project.normalizeProject({identity:{subtitle:"Empat kejutan kecil yang dibuat khusus untukmu."},settings:{language:"id"}}, "legacy-id");
+  const upgradedEn = Project.normalizeProject({identity:{subtitle:"Four little surprises made especially for you."},settings:{language:"en"}}, "legacy-en");
+  const custom = Project.normalizeProject({identity:{subtitle:"Empat cerita dari aku untukmu."},settings:{language:"id"}}, "custom-id");
+  assert.equal(upgradedId.identity.subtitle, Project.DEFAULT_SUBTITLES.id.home);
+  assert.equal(upgradedEn.identity.subtitle, Project.DEFAULT_SUBTITLES.en.home);
+  assert.equal(custom.identity.subtitle, "Empat cerita dari aku untukmu.");
+});
 test("dates and presets use the selected locale without mutating a stored message", () => {
   assert.match(Project.formatBirthdayDate("2030-01-01", "en-GB"), /January/);
   assert.match(Project.formatBirthdayDate("2030-01-01", "id-ID"), /Januari/);
@@ -63,6 +71,24 @@ test("dates and presets use the selected locale without mutating a stored messag
   assert.equal(I18n.t("preset.letter.warm.0",{recipient:"<Nur>"}), "Dear <Nur>,");
   I18n.setLanguage("id");
   assert.match(I18n.t("preset.warm.simple"), /Selamat ulang tahun/);
+});
+test("birthday calendar parses local date parts and always builds a stable six-week grid", () => {
+  const june = Project.birthdayCalendar("2004-06-04", "en-GB");
+  assert.equal(june.daysInMonth, 30);
+  assert.equal(june.firstWeekday, 2);
+  assert.equal(june.cells.length, 42);
+  assert.deepEqual(june.cells[5], {day: 4, isBirthday: true});
+  assert.match(june.monthLabel, /June 2004/);
+
+  const leapDay = Project.birthdayCalendar("2024-02-29", "id-ID");
+  assert.equal(leapDay.daysInMonth, 29);
+  assert.match(leapDay.formattedDate, /29 Februari 2024/);
+
+  const sixRows = Project.birthdayCalendar("2020-08-31", "en-GB");
+  assert.deepEqual(sixRows.cells[36], {day: 31, isBirthday: true});
+  for (const invalid of ["", "2023-02-29", "2024-13-01", "04-06-2004"]) {
+    assert.equal(Project.birthdayCalendar(invalid, "id-ID"), null);
+  }
 });
 function saveHarness(saveStudio) {
   const source = read("studio/app.js");

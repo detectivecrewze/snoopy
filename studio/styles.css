@@ -88,6 +88,7 @@ button { color: inherit; }
 .field .date-input-shell input:focus { border:0; box-shadow:none; }
 .date-input-shell input::-webkit-date-and-time-value { display:block; inline-size:100%; min-inline-size:0; margin:0; text-align:left; }
 .date-input-shell input::-webkit-datetime-edit { display:block; min-width:0; padding:0; }
+.field-help { margin: 1px 0 0; color: var(--muted); font: 600 .72rem/1.4 var(--body); }
 .field-error, .section-error { min-height: 1em; margin: 0; color: var(--red-dark); font: 600 .72rem/1.3 var(--body); }
 .counter { justify-self: end; color: var(--muted); font-size: .68rem; }
 .small-button, .nav-button, .source-tabs button, .copy-row button, .device-bar button { min-height: 42px; padding: .6rem .9rem; border: 2px solid var(--ink); border-radius: 9px; background: var(--paper); box-shadow: 3px 4px 0 var(--ink); cursor: pointer; font: 700 .72rem var(--display); }
