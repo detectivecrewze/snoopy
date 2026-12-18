@@ -3,6 +3,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const Customization = require("./shared/gift-customization.js");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.SNOOPY_DEV_PORT || process.env.PORT) || 3000;
@@ -52,7 +53,11 @@ function serveStatic(response, pathname) {
       "Referrer-Policy": "same-origin",
       "X-Frame-Options": "SAMEORIGIN"
     });
-    fs.createReadStream(filePath).pipe(response);
+    if (pathname.replace(/\/$/, "") === `/gift/${Customization.PROJECT_ID}`) {
+      response.end(Customization.customizeShell(fs.readFileSync(filePath, "utf8"), Customization.PROJECT_ID));
+    } else {
+      fs.createReadStream(filePath).pipe(response);
+    }
   });
 }
 

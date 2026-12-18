@@ -180,6 +180,7 @@ test("Vercel is forced to deploy the allowlisted static dist output", () => {
   assert.equal(config.buildCommand, "npm run build");
   assert.equal(config.outputDirectory, "dist");
   assert.deepEqual(config.rewrites, [
+    { source: "/gift/gift-0cf3b47df8f7100d", destination: "/gift-ashaa-monthsary" },
     { source: "/gift/:id", destination: "/gift" },
     { source: "/studio/:id", destination: "/studio" }
   ]);

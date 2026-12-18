@@ -1,8 +1,8 @@
 (function (root, factory) {
-  const api = factory();
+  const api = factory(root.GiftCustomization || (typeof require === "function" ? require("./gift-customization.js") : null));
   if (typeof module === "object" && module.exports) module.exports = api;
   root.GiftI18n = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Customization) {
   "use strict";
   // Explicit UI keys only. Customer content is never passed through this catalog.
   const dictionaries = {
@@ -850,10 +850,11 @@
   Object.values(dictionaries).forEach(Object.freeze);
   Object.freeze(dictionaries);
   let language = "id";
+  let projectId = "";
   const bindings = new Map();
   function normalizeLanguage(value) { return value === "en" ? "en" : "id"; }
   function t(key, params = {}, selected = language) {
-    const value = dictionaries[normalizeLanguage(selected)][key];
+    const value = Customization?.translation(projectId, normalizeLanguage(selected), key) ?? dictionaries[normalizeLanguage(selected)][key];
     if (typeof value !== "string") throw new Error("Unknown translation key: " + key);
     return value.replace(/\{(\w+)\}/g, (match, name) => String(params[name] ?? match));
   }
@@ -896,6 +897,7 @@
     return t("error.generic");
   }
   function failure(key) { return Object.assign(new Error(t(key)), {i18nKey:key}); }
-  return {dictionaries, normalizeLanguage, t, bind, apply, setLanguage, error, failure,
+  function setProject(value) { projectId = typeof value === "string" ? value : ""; }
+  return {dictionaries, normalizeLanguage, t, bind, apply, setLanguage, setProject, error, failure,
     get language() { return language; }, get locale() { return language === "en" ? "en-GB" : "id-ID"; }};
 });

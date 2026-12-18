@@ -11,6 +11,7 @@
   const previewMode = new URLSearchParams(location.search).get("preview") === "1" && window.self !== window.top;
 
   let projectId = Project.projectIdFromPath(location.pathname, location.search);
+  I18n.setProject(projectId);
   if (!projectId && isLocal && location.pathname === "/") {
     history.replaceState({}, "", "/gift/sample-demo?mock=1");
     projectId = "sample-demo";
@@ -46,7 +47,7 @@
     I18n.bind($("#state-eyebrow"), () => type === "loading" ? t("ui.just.a.moment") : type === "not-found" ? t("ui.gift.not.found") : t("ui.something.went.wrong"));
     $("#state-title").textContent = config ? title : type === "loading" ? "Membuka kejutan / Opening your surprise" : "Kado belum dapat dibuka / Gift unavailable";
     $("#state-message").textContent = config ? message : type === "loading" ? "Mohon tunggu / Please wait." : "Periksa link atau coba lagi sebentar. / Check the link or try again shortly.";
-    if (!config) { $("#state-eyebrow").textContent = "Birthday Gift"; $("#state-retry").textContent = "Coba lagi / Try again"; }
+    if (!config) { $("#state-eyebrow").textContent = window.GiftCustomization.isMonthsary(projectId) ? "Monthsary Gift" : "Birthday Gift"; $("#state-retry").textContent = "Coba lagi / Try again"; }
     $("#state-retry").hidden = type === "not-found";
   }
 
@@ -134,7 +135,7 @@
     const theme = Project.getTheme(config.themeId);
     $$("[data-gif]").forEach(slot => {
       const key = slot.dataset.gif;
-      const source = theme.gifs[key];
+      const source = window.GiftCustomization.asset(projectId, theme, key);
       const themeAlt = t(`theme.${theme.id}.${key}`);
       const image = $("img", slot);
       if (!image) return;
@@ -312,6 +313,20 @@
 
   function applyProject(input) {
     config = Project.normalizeProject(input, projectId);
+    if (window.GiftCustomization.isMonthsary(projectId)) {
+      const cake = $(".cake-illustration");
+      cake.style.display = "none";
+      if (!$(".monthsary-wish-illustration")) {
+        const illustration = document.createElement("img");
+        illustration.className = "monthsary-wish-illustration";
+        illustration.src = "/assets/gifs/letter.webp";
+        illustration.alt = "";
+        illustration.width = 110;
+        illustration.height = 110;
+        illustration.style.objectFit = "contain";
+        cake.before(illustration);
+      }
+    }
     I18n.setLanguage(config.settings.language);
     if (!api && previewMode) api = { submitWish: async wish => ({ wish }) };
     applyTheme();

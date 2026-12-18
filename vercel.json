@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/gift/gift-0cf3b47df8f7100d", "destination": "/gift-ashaa-monthsary" },
     { "source": "/gift/:id", "destination": "/gift" },
     { "source": "/studio/:id", "destination": "/studio" }
   ],

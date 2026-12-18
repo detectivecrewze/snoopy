@@ -1,6 +1,7 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import Customization from "./shared/gift-customization.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const output = resolve(root, "dist");
@@ -39,6 +40,11 @@ for (const file of files) {
 for (const directory of directories) {
   await cp(resolve(root, directory), resolve(output, directory), { recursive: true });
 }
+
+// A dedicated HTML response also gives WhatsApp crawlers the correct metadata.
+const monthsaryShell = Customization.customizeShell(await readFile(resolve(root, "gift/index.html"), "utf8"), Customization.PROJECT_ID);
+await mkdir(resolve(output, Customization.STATIC_ROUTE), { recursive: true });
+await writeFile(resolve(output, Customization.STATIC_ROUTE, "index.html"), monthsaryShell);
 
 await rm(resolve(output, "assets/gifs/README.md"), { force: true });
 await rm(resolve(output, "assets/photos/README.md"), { force: true });

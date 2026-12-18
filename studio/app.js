@@ -22,6 +22,12 @@
     yellow: { ink: "#b46d00", accent: "#fad84a", paper: "#fffef2" }
   });
   const projectId = Project.projectIdFromPath(location.pathname, location.search);
+  I18n.setProject(projectId);
+  const isMonthsary = window.GiftCustomization.isMonthsary(projectId);
+  if (isMonthsary) {
+    document.title = "Monthsary Gift Studio — Ashaa";
+    document.body.dataset.giftCustomization = "ashaa-monthsary";
+  }
   const tokenStorageKey = `snoopy-studio:token:${projectId}`;
   const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
   const incomingToken = hash.get("token") || "";
@@ -62,7 +68,7 @@
   function showState(title, message, options = {}) {
     $("#studio-state").hidden = false;
     $("#studio-shell").hidden = true;
-    $("#studio-state-title").textContent = studioReady ? title : "Studio / Birthday Gift";
+    $("#studio-state-title").textContent = studioReady ? title : isMonthsary ? "Studio / Monthsary Gift" : "Studio / Birthday Gift";
     $("#studio-state-message").textContent = studioReady ? message : options.retry || options.sticker ? "Studio belum dapat dibuka. Periksa magic link atau coba lagi. / Unable to open Studio. Check your magic link or try again." : "Membuka studio / Opening studio...";
     if (!studioReady) $("#studio-retry").textContent = "Coba lagi / Try again";
     $("#state-sticker").textContent = options.sticker || "STUDIO";
@@ -1169,6 +1175,7 @@
   }
 
   function loadQrIllustration(themeId) {
+    if (isMonthsary && themeId === "snoopy") return loadQrImage("/assets/photos/snoopy-barcode-1.png");
     if (themeId === "dubu-duu") return loadQrImage("/assets/photos/dubu-1.jpg");
     if (themeId === "nailong") {
       return loadQrImage("/assets/photos/nailong.jpg")
@@ -1520,7 +1527,7 @@
 
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.download = `birthday-card-${projectId}.png`;
+    link.download = isMonthsary ? `monthsary-card-${projectId}.png` : `birthday-card-${projectId}.png`;
     link.href = downloadUrl;
     link.rel = "noopener";
     document.body.append(link);
