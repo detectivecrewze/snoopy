@@ -24,6 +24,7 @@
   let memories = [];
   let typingTimer = null;
   let fullLetterMarkup = "";
+  let fullLetterText = "";
   let lastDetailTrigger = null;
 
   const screens = $$(".screen");
@@ -285,12 +286,15 @@
     const greeting = config.letter.greeting || t("letter.greeting", {name: config.identity.recipient});
     const paragraphs = config.letter.paragraphs || [];
     const signoff = config.letter.signoff || config.identity.sender;
+    fullLetterText = [greeting, ...paragraphs, signoff].join("\n\n");
     fullLetterMarkup = `<strong>${escapeHtml(greeting)}</strong>${paragraphs.map(value => `\n\n${escapeHtml(value)}`).join("")}\n\n<em>${escapeHtml(signoff)}</em>`;
   }
 
   function typeLetter() {
     const output = $("#letter-copy");
-    const plainText = fullLetterMarkup.replace(/<[^>]*>/g, "");
+    const plainText = window.GiftCustomization.isMonthsary(projectId)
+      ? fullLetterText
+      : fullLetterMarkup.replace(/<[^>]*>/g, "");
     let index = 0;
     window.clearInterval(typingTimer);
     output.textContent = "";
