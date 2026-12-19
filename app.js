@@ -292,9 +292,7 @@
 
   function typeLetter() {
     const output = $("#letter-copy");
-    const plainText = window.GiftCustomization.isMonthsary(projectId)
-      ? fullLetterText
-      : fullLetterMarkup.replace(/<[^>]*>/g, "");
+    const plainText = fullLetterText;
     let index = 0;
     window.clearInterval(typingTimer);
     output.textContent = "";

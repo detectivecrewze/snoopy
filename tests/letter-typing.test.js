@@ -54,13 +54,27 @@ test("skipping and reduced motion keep exactly the same escaped final letter", (
   assert.equal(reduced.nodes["#finish-button"].hidden, false);
 });
 
-test("other project IDs preserve their existing animated letter behavior", () => {
-  for (const id of ["gift-birthday-control", Customization.PROJECT_ID + "-copy"]) {
-    const r = renderer(id);r.sandbox.buildLetter();
-    const previous = r.sandbox.fullLetterMarkup.replace(/<[^>]*>/g, "");
+test("every project uses literal source text while preserving its existing final HTML", () => {
+  for (const id of ["gift-birthday-control", "sample-demo", Customization.PROJECT_ID + "-copy"]) {
+    const r = renderer(id);
+    const original = structuredClone(r.config);
+    const expected = [r.config.letter.greeting, ...r.config.letter.paragraphs, r.config.letter.signoff].join("\n\n");
+    r.sandbox.buildLetter();const finalHtml = r.sandbox.fullLetterMarkup;
     r.sandbox.typeLetter();
-    for (let i = 1; i <= previous.length; i++) { r.tick();assert.equal(r.frames.at(-1), previous.slice(0, i)); }
-    assert.ok(r.frames.some(frame => frame.includes("We&#039;re")));
-    assert.equal(r.output.innerHTML, r.sandbox.fullLetterMarkup);
+    for (let i = 1; i <= expected.length; i++) { r.tick();assert.equal(r.frames.at(-1), expected.slice(0, i)); }
+    assert.ok(r.frames.some(frame => frame.includes("We're still here.")));
+    assert.equal(r.output.innerHTML, finalHtml);
+    assert.deepEqual(r.config, original);
   }
+});
+
+test("legacy missing greeting, paragraphs and signoff retain their fallback text", () => {
+  const r = renderer("gift-legacy");
+  r.config.letter = { greeting: "", paragraphs: [], signoff: "" };
+  const original = structuredClone(r.config);
+  r.sandbox.buildLetter();r.sandbox.typeLetter();
+  const expected = "Dear Ashaa\n\nVelisha";
+  for (let i = 1; i <= expected.length; i++) { r.tick();assert.equal(r.frames.at(-1), expected.slice(0, i)); }
+  assert.equal(r.output.innerHTML, "<strong>Dear Ashaa</strong>\n\n<em>Velisha</em>");
+  assert.deepEqual(r.config, original);
 });
